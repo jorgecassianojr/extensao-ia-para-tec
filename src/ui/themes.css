@@ -1,0 +1,4 @@
+@font-face{font-family:'Source Sans Pro';font-style:normal;font-weight:400;src:url('./fonts/source-sans-pro-latin-400-normal.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Source Sans Pro';font-style:normal;font-weight:600;src:url('./fonts/source-sans-pro-latin-600-normal.woff2') format('woff2');font-display:swap}
+:root,[data-theme=light]{color-scheme:light;--bg:#fff;--fg:#333;--surface:#f5f5f5;--border:#d5d5d5;--muted:#666;--accent:#256b87;--hover:#e9eff1;--focus:#1879ab;--select:#c7e6f4;--error:#a62d22}
+[data-theme=dark]{color-scheme:dark;--bg:#242525;--fg:#d4cfc5;--surface:#2d2e2e;--border:#505151;--muted:#b3aea6;--accent:#74bed8;--hover:#353e40;--focus:#87cae7;--select:#385563;--error:#ffaaa0}

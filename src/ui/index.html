@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>IA para TEC — Conversor</title><link rel="icon" href="icons/32.png"><link rel="stylesheet" href="app.css"></head>
+<body>
+ <header class="app-header"><div class="identity"><img src="icons/32.png" width="32" height="32" alt=""><div><h1>IA para TEC</h1><p>Da resposta à sua anotação.</p></div></div><div class="header-actions"><label>Tema <select id="theme" aria-label="Tema da extensão"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label><button id="clear" class="quiet">Limpar</button></div></header>
+ <div class="status-line"><span id="origin-label">Cole uma resposta ou capture pelo ícone da extensão.</span><span id="save-state" data-testid="save-state">Pronto</span></div>
+ <section class="image-tools" aria-labelledby="settings-title">
+  <div class="settings-heading"><h2 id="settings-title">Configurações</h2><label><input type="checkbox" id="auto-image" checked> Baixar PNG original automaticamente</label></div>
+  <div class="image-options">
+   <div class="settings-group"><h3>Downloads</h3><div class="folder-controls"><button id="download-original" disabled>Baixar PNG original</button><button id="download-edited" disabled>Baixar PNG editado</button></div><label for="image-width">Largura do PNG editado</label><select id="image-width"><option value="700">700 px · estreito</option><option value="900" selected>900 px · padrão</option><option value="1200">1200 px · largo</option></select><p>O original mantém a largura e o tema da IA.</p></div>
+   <div class="settings-group"><h3>Pasta de destino</h3><p id="image-folder">Pasta: Downloads / IA para TEC</p><div class="folder-controls"><button id="folder-choose">Escolher pasta</button><button id="folder-access" disabled>Permitir acesso</button><button id="folder-default" disabled>Usar Downloads</button></div><p>Mantenha a aba da IA ativa durante a captura.</p></div>
+   <div class="settings-group"><h3>Numeração das imagens</h3><p id="image-sequences">Próximas: Claude 01 · GPT 01</p><div class="folder-controls"><select id="sequence-provider" aria-label="Contagem a zerar"><option value="all">Claude e GPT</option><option value="claude">Só Claude</option><option value="chatgpt">Só GPT</option></select><button id="sequence-reset">Zerar contagem</button></div><p>Arquivos existentes são preservados; números já usados na pasta serão pulados.</p></div>
+  </div>
+  <p id="image-status" role="status" aria-live="polite">O PNG original é capturado na aba da IA. O PNG editado usa o tema da prévia.</p>
+ </section>
+ <main class="workspace" id="workspace">
+  <section class="pane source-pane" aria-labelledby="source-title"><div class="pane-heading"><div><h2 id="source-title">Resposta da IA</h2><p>O conteúdo recebido, para você comparar.</p></div><span class="source-badge" id="provider">Entrada manual</span></div>
+   <div class="source-controls"><div class="segmented"><button id="show-text" aria-pressed="true">Texto de entrada</button><button id="show-original" aria-pressed="false">Visualizar</button></div><label>Formato <select id="format"><option value="auto">Automático</option><option value="markdown">Markdown</option><option value="html">HTML</option><option value="text">Texto simples</option></select></label></div>
+   <textarea id="source" aria-label="Texto de origem" spellcheck="false" placeholder="Cole aqui a resposta do Claude ou ChatGPT.&#10;&#10;Títulos, listas e tabelas aparecem formatados na coluna ao lado."></textarea><div id="original" class="document original" hidden></div>
+   <div class="pane-bottom"><span id="source-change">Sua resposta será convertida aqui.</span><button id="regenerate">Gerar novamente</button></div>
+  </section>
+  <div id="divider" role="separator" aria-label="Ajustar largura das colunas" aria-orientation="vertical" aria-valuenow="45" aria-valuemin="25" aria-valuemax="70" tabindex="0"></div>
+  <section class="pane result-pane" aria-labelledby="result-title"><div class="pane-heading"><div><h2 id="result-title">Resultado para colar</h2><p>Edite diretamente no texto abaixo.</p></div><label>Prévia <select id="preview" aria-label="Tema da prévia"><option value="follow">Mesmo tema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label></div>
+   <div id="editor-shell"><textarea id="editor"></textarea></div>
+   <div class="pane-bottom copy-actions"><span id="word-count">0 palavras</span><div><button id="copy-selection" disabled>Copiar seleção</button><button id="copy-all" class="primary" disabled>Copiar tudo formatado</button></div></div>
+  </section>
+ </main>
+ <footer><p id="notice" role="status" aria-live="polite">Prévia aproximada do TEC. A formatação final depende do editor de destino.</p><span>Conteúdo salvo só neste navegador</span></footer>
+ <script src="app.js"></script>
+</body></html>

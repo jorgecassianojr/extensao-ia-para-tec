@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-06T19:05:06.307Z",
+  "title": "Design System: IA para TEC",
+  "extensions": {
+    "colorMeta": {
+      "light-bg": {
+        "role": "neutral",
+        "displayName": "Claro: bg",
+        "tonalRamp": [
+          "oklch(15.00% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95.00% 0.00000 89.88)"
+        ]
+      },
+      "light-fg": {
+        "role": "neutral",
+        "displayName": "Claro: fg",
+        "tonalRamp": [
+          "oklch(15.00% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95.00% 0.00000 89.88)"
+        ]
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "Claro: surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95.00% 0.00000 89.88)"
+        ]
+      },
+      "light-border": {
+        "role": "neutral",
+        "displayName": "Claro: border",
+        "tonalRamp": [
+          "oklch(15.00% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95.00% 0.00000 89.88)"
+        ]
+      },
+      "light-muted": {
+        "role": "neutral",
+        "displayName": "Claro: muted",
+        "tonalRamp": [
+          "oklch(15.00% 0.00000 89.88)",
+          "oklch(26.43% 0.00000 89.88)",
+          "oklch(37.86% 0.00000 89.88)",
+          "oklch(49.29% 0.00000 89.88)",
+          "oklch(60.71% 0.00000 89.88)",
+          "oklch(72.14% 0.00000 89.88)",
+          "oklch(83.57% 0.00000 89.88)",
+          "oklch(95.00% 0.00000 89.88)"
+        ]
+      },
+      "light-accent": {
+        "role": "primary",
+        "displayName": "Claro: accent",
+        "tonalRamp": [
+          "oklch(15.00% 0.08135 228.53)",
+          "oklch(26.43% 0.08135 228.53)",
+          "oklch(37.86% 0.08135 228.53)",
+          "oklch(49.29% 0.08135 228.53)",
+          "oklch(60.71% 0.08135 228.53)",
+          "oklch(72.14% 0.08135 228.53)",
+          "oklch(83.57% 0.08135 228.53)",
+          "oklch(95.00% 0.08135 228.53)"
+        ]
+      },
+      "light-hover": {
+        "role": "neutral",
+        "displayName": "Claro: hover",
+        "tonalRamp": [
+          "oklch(15.00% 0.00697 219.56)",
+          "oklch(26.43% 0.00697 219.56)",
+          "oklch(37.86% 0.00697 219.56)",
+          "oklch(49.29% 0.00697 219.56)",
+          "oklch(60.71% 0.00697 219.56)",
+          "oklch(72.14% 0.00697 219.56)",
+          "oklch(83.57% 0.00697 219.56)",
+          "oklch(95.00% 0.00697 219.56)"
+        ]
+      },
+      "light-focus": {
+        "role": "primary",
+        "displayName": "Claro: focus",
+        "tonalRamp": [
+          "oklch(15.00% 0.11374 238.01)",
+          "oklch(26.43% 0.11374 238.01)",
+          "oklch(37.86% 0.11374 238.01)",
+          "oklch(49.29% 0.11374 238.01)",
+          "oklch(60.71% 0.11374 238.01)",
+          "oklch(72.14% 0.11374 238.01)",
+          "oklch(83.57% 0.11374 238.01)",
+          "oklch(95.00% 0.11374 238.01)"
+        ]
+      },
+      "light-select": {
+        "role": "primary",
+        "displayName": "Claro: select",
+        "tonalRamp": [
+          "oklch(15.00% 0.03784 226.81)",
+          "oklch(26.43% 0.03784 226.81)",
+          "oklch(37.86% 0.03784 226.81)",
+          "oklch(49.29% 0.03784 226.81)",
+          "oklch(60.71% 0.03784 226.81)",
+          "oklch(72.14% 0.03784 226.81)",
+          "oklch(83.57% 0.03784 226.81)",
+          "oklch(95.00% 0.03784 226.81)"
+        ]
+      },
+      "light-error": {
+        "role": "primary",
+        "displayName": "Claro: error",
+        "tonalRamp": [
+          "oklch(15.00% 0.15921 29.35)",
+          "oklch(26.43% 0.15921 29.35)",
+          "oklch(37.86% 0.15921 29.35)",
+          "oklch(49.29% 0.15921 29.35)",
+          "oklch(60.71% 0.15921 29.35)",
+          "oklch(72.14% 0.15921 29.35)",
+          "oklch(83.57% 0.15921 29.35)",
+          "oklch(95.00% 0.15921 29.35)"
+        ]
+      },
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Escuro: bg",
+        "tonalRamp": [
+          "oklch(15.00% 0.00147 197.07)",
+          "oklch(26.43% 0.00147 197.07)",
+          "oklch(37.86% 0.00147 197.07)",
+          "oklch(49.29% 0.00147 197.07)",
+          "oklch(60.71% 0.00147 197.07)",
+          "oklch(72.14% 0.00147 197.07)",
+          "oklch(83.57% 0.00147 197.07)",
+          "oklch(95.00% 0.00147 197.07)"
+        ]
+      },
+      "dark-fg": {
+        "role": "neutral",
+        "displayName": "Escuro: fg",
+        "tonalRamp": [
+          "oklch(15.00% 0.01472 84.59)",
+          "oklch(26.43% 0.01472 84.59)",
+          "oklch(37.86% 0.01472 84.59)",
+          "oklch(49.29% 0.01472 84.59)",
+          "oklch(60.71% 0.01472 84.59)",
+          "oklch(72.14% 0.01472 84.59)",
+          "oklch(83.57% 0.01472 84.59)",
+          "oklch(95.00% 0.01472 84.59)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Escuro: surface",
+        "tonalRamp": [
+          "oklch(15.00% 0.00143 197.08)",
+          "oklch(26.43% 0.00143 197.08)",
+          "oklch(37.86% 0.00143 197.08)",
+          "oklch(49.29% 0.00143 197.08)",
+          "oklch(60.71% 0.00143 197.08)",
+          "oklch(72.14% 0.00143 197.08)",
+          "oklch(83.57% 0.00143 197.08)",
+          "oklch(95.00% 0.00143 197.08)"
+        ]
+      },
+      "dark-border": {
+        "role": "neutral",
+        "displayName": "Escuro: border",
+        "tonalRamp": [
+          "oklch(15.00% 0.00130 197.11)",
+          "oklch(26.43% 0.00130 197.11)",
+          "oklch(37.86% 0.00130 197.11)",
+          "oklch(49.29% 0.00130 197.11)",
+          "oklch(60.71% 0.00130 197.11)",
+          "oklch(72.14% 0.00130 197.11)",
+          "oklch(83.57% 0.00130 197.11)",
+          "oklch(95.00% 0.00130 197.11)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Escuro: muted",
+        "tonalRamp": [
+          "oklch(15.00% 0.01265 79.77)",
+          "oklch(26.43% 0.01265 79.77)",
+          "oklch(37.86% 0.01265 79.77)",
+          "oklch(49.29% 0.01265 79.77)",
+          "oklch(60.71% 0.01265 79.77)",
+          "oklch(72.14% 0.01265 79.77)",
+          "oklch(83.57% 0.01265 79.77)",
+          "oklch(95.00% 0.01265 79.77)"
+        ]
+      },
+      "dark-accent": {
+        "role": "primary",
+        "displayName": "Escuro: accent",
+        "tonalRamp": [
+          "oklch(15.00% 0.08253 222.54)",
+          "oklch(26.43% 0.08253 222.54)",
+          "oklch(37.86% 0.08253 222.54)",
+          "oklch(49.29% 0.08253 222.54)",
+          "oklch(60.71% 0.08253 222.54)",
+          "oklch(72.14% 0.08253 222.54)",
+          "oklch(83.57% 0.08253 222.54)",
+          "oklch(95.00% 0.08253 222.54)"
+        ]
+      },
+      "dark-hover": {
+        "role": "neutral",
+        "displayName": "Escuro: hover",
+        "tonalRamp": [
+          "oklch(15.00% 0.01246 212.60)",
+          "oklch(26.43% 0.01246 212.60)",
+          "oklch(37.86% 0.01246 212.60)",
+          "oklch(49.29% 0.01246 212.60)",
+          "oklch(60.71% 0.01246 212.60)",
+          "oklch(72.14% 0.01246 212.60)",
+          "oklch(83.57% 0.01246 212.60)",
+          "oklch(95.00% 0.01246 212.60)"
+        ]
+      },
+      "dark-focus": {
+        "role": "primary",
+        "displayName": "Escuro: focus",
+        "tonalRamp": [
+          "oklch(15.00% 0.07910 227.08)",
+          "oklch(26.43% 0.07910 227.08)",
+          "oklch(37.86% 0.07910 227.08)",
+          "oklch(49.29% 0.07910 227.08)",
+          "oklch(60.71% 0.07910 227.08)",
+          "oklch(72.14% 0.07910 227.08)",
+          "oklch(83.57% 0.07910 227.08)",
+          "oklch(95.00% 0.07910 227.08)"
+        ]
+      },
+      "dark-select": {
+        "role": "primary",
+        "displayName": "Escuro: select",
+        "tonalRamp": [
+          "oklch(15.00% 0.04154 229.72)",
+          "oklch(26.43% 0.04154 229.72)",
+          "oklch(37.86% 0.04154 229.72)",
+          "oklch(49.29% 0.04154 229.72)",
+          "oklch(60.71% 0.04154 229.72)",
+          "oklch(72.14% 0.04154 229.72)",
+          "oklch(83.57% 0.04154 229.72)",
+          "oklch(95.00% 0.04154 229.72)"
+        ]
+      },
+      "dark-error": {
+        "role": "primary",
+        "displayName": "Escuro: error",
+        "tonalRamp": [
+          "oklch(15.00% 0.10204 26.88)",
+          "oklch(26.43% 0.10204 26.88)",
+          "oklch(37.86% 0.10204 26.88)",
+          "oklch(49.29% 0.10204 26.88)",
+          "oklch(60.71% 0.10204 26.88)",
+          "oklch(72.14% 0.10204 26.88)",
+          "oklch(83.57% 0.10204 26.88)",
+          "oklch(95.00% 0.10204 26.88)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Título da aplicação",
+        "purpose": "Identidade compacta."
+      },
+      "document": {
+        "displayName": "Documento",
+        "purpose": "Leitura e edição do conteúdo."
+      }
+    },
+    "shadows": [
+      {
+        "name": "source-focus",
+        "value": "inset 0 0 0 2px var(--focus)",
+        "purpose": "Foco interno do campo de origem; não é elevação."
+      }
+    ],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "controls-wrap",
+        "value": "1000px"
+      },
+      {
+        "name": "stacked-panes",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão Principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Copiar tudo formatado",
+      "html": "<button class=\"ds-button-primary\">Copiar tudo formatado</button>",
+      "css": ".ds-button-primary{font-family:'Source Sans Pro','Trebuchet MS',Tahoma,sans-serif;font-size:16px;color:var(--fg,#333);border:1px solid var(--border,#d5d5d5);border-radius:5px;padding:7px 11px;font-weight:600;cursor:pointer;background:var(--accent,#256b87);border-color:var(--accent,#256b87);color:var(--bg,#fff);}.ds-button-primary:hover:not(:disabled){filter:brightness(.93);}.ds-button-primary:disabled{opacity:.5;cursor:default}.ds-button-primary:focus-visible{outline:2px solid var(--focus,#1879ab);outline-offset:2px}"
+    },
+    {
+      "name": "Botão Comum",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Gerar novamente",
+      "html": "<button class=\"ds-button-default\">Gerar novamente</button>",
+      "css": ".ds-button-default{font-family:'Source Sans Pro','Trebuchet MS',Tahoma,sans-serif;font-size:16px;color:var(--fg,#333);border:1px solid var(--border,#d5d5d5);border-radius:5px;padding:7px 11px;font-weight:600;cursor:pointer;background:var(--bg,#fff);}.ds-button-default:hover:not(:disabled){background:var(--hover,#e9eff1);}.ds-button-default:disabled{opacity:.5;cursor:default}.ds-button-default:focus-visible{outline:2px solid var(--focus,#1879ab);outline-offset:2px}"
+    },
+    {
+      "name": "Botão Discreto",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Limpar",
+      "html": "<button class=\"ds-button-quiet\">Limpar</button>",
+      "css": ".ds-button-quiet{font-family:'Source Sans Pro','Trebuchet MS',Tahoma,sans-serif;font-size:16px;color:var(--fg,#333);border:1px solid var(--border,#d5d5d5);border-radius:5px;padding:7px 11px;font-weight:600;cursor:pointer;background:transparent;border-color:transparent;}.ds-button-quiet:hover:not(:disabled){background:var(--hover,#e9eff1);}.ds-button-quiet:disabled{opacity:.5;cursor:default}.ds-button-quiet:focus-visible{outline:2px solid var(--focus,#1879ab);outline-offset:2px}"
+    },
+    {
+      "name": "Seletor",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Tema da extensão.",
+      "html": "<select class=\"ds-select\" aria-label=\"Tema da extensão\"><option>Sistema</option><option>Claro</option><option>Escuro</option></select>",
+      "css": ".ds-select{font-family:'Source Sans Pro','Trebuchet MS',Tahoma,sans-serif;font-size:16px;color:var(--fg,#333);border:1px solid var(--border,#d5d5d5);border-radius:5px;padding:7px 11px;background:var(--bg,#fff)}.ds-select:hover{background:var(--hover,#e9eff1)}.ds-select:focus-visible{outline:2px solid var(--focus,#1879ab);outline-offset:2px}"
+    },
+    {
+      "name": "Texto de origem",
+      "kind": "input",
+      "refersTo": "source",
+      "description": "Entrada para conversão e comparação.",
+      "html": "<textarea class=\"ds-source\" aria-label=\"Texto de origem\" placeholder=\"Cole aqui a resposta do Claude ou ChatGPT.\"></textarea>",
+      "css": ".ds-source{font-family:'Source Sans Pro',sans-serif;font-size:16px;line-height:1.65;color:var(--fg,#333);background:var(--bg,#fff);border:0;padding:22px;min-height:180px;resize:none;outline:none;tab-size:2}.ds-source::placeholder{color:var(--muted,#666)}.ds-source:focus-visible{box-shadow:inset 0 0 0 2px var(--focus,#1879ab)}"
+    },
+    {
+      "name": "Alternância da origem",
+      "kind": "custom",
+      "description": "Seleção entre texto e visualização.",
+      "html": "<div class=\"ds-segmented\"><button aria-pressed=\"true\">Texto de entrada</button><button aria-pressed=\"false\">Visualizar</button></div>",
+      "css": ".ds-segmented{display:flex}.ds-segmented button{font-family:'Source Sans Pro','Trebuchet MS',Tahoma,sans-serif;font-size:16px;color:var(--fg,#333);border:1px solid var(--border,#d5d5d5);border-radius:5px;padding:7px 11px;font-size:13px;font-weight:600;border-radius:0;background:var(--bg,#fff);cursor:pointer}.ds-segmented button:first-child{border-radius:4px 0 0 4px}.ds-segmented button:last-child{border-radius:0 4px 4px 0;border-left:0}.ds-segmented button[aria-pressed=true]{background:var(--hover,#e9eff1);color:var(--accent,#256b87)}.ds-segmented button:hover{background:var(--hover,#e9eff1)}.ds-segmented button:focus-visible{outline:2px solid var(--focus,#1879ab);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Editor utilitário TEC",
+    "overview": "O sistema favorece a transferência de uma resposta de IA para uma anotação editável. A direção confirmada é Operate: controles discretos, texto dominante e temas que acompanham o TEC. O percurso visual segue captura, edição e cópia.\n\nEste registro atualiza a direção anterior com evidência de `src/ui/index.html`, `styles.css`, `themes.css` e `editor.js`. A prévia permanece aproximada: as cores e a tipografia observadas no código não demonstram reprodução exata do editor de destino. Esta documentação não inclui validação em navegador.",
+    "keyCharacteristics": [
+      "Duas colunas de trabalho: origem à esquerda e edição à direita.",
+      "Source Sans Pro local, densidade utilitária e bordas discretas.",
+      "Temas claro e escuro, com prévia selecionável separadamente.",
+      "Estados e ações em português brasileiro."
+    ],
+    "rules": [
+      {
+        "name": "The Temas Coerentes Rule",
+        "body": "Use os papéis do tema ativo em conjunto; a prévia pode receber tema próprio sem redefinir a identidade da aplicação.",
+        "section": "colors"
+      },
+      {
+        "name": "The Texto Primeiro Rule",
+        "body": "Reserve o maior espaço e a maior continuidade de leitura para o conteúdo recebido e editável; a identidade e as instruções permanecem compactas.",
+        "section": "typography"
+      },
+      {
+        "name": "The Origem Antes do Resultado Rule",
+        "body": "Preserve a ordem de comparação entre conteúdo recebido e conteúdo editável, inclusive quando as colunas se empilham.",
+        "section": "layout"
+      }
+    ],
+    "dos": [
+      "**Do** preservar os temas confirmados e a Source Sans Pro local.",
+      "**Do** manter foco visível e seleção de controles identificável por estado acessível.",
+      "**Do** reservar o primeiro viewport principalmente às duas regiões de texto.",
+      "**Do** informar em português que a prévia é aproximada."
+    ],
+    "donts": [
+      "**Don't** acrescentar hero, painéis promocionais ou cartões decorativos ao conversor.",
+      "**Don't** apresentar a prévia como reprodução exata do destino.",
+      "**Don't** transformar estilos internos não inspecionados do Jodit em regras do sistema."
+    ]
+  }
+}
