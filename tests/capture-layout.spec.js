@@ -36,3 +36,26 @@ for(const reverse of [false,true])for(const position of ['início','meio','fim']
  expect(await page.locator('#answer').getAttribute('style')).toBeNull();
  expect(await page.locator('#external-panel button').evaluate(n=>n.style.visibility)).toBe('visible');
 });
+
+test('tabela mais larga que a coluna do Claude é capturada inteira, sem reflow do texto',async({page})=>{
+ await page.setViewportSize({width:1080,height:900});
+ // Claude.ai wraps tables in a horizontal scroller with paint containment.
+ await page.route('https://claude.ai/chat/wide',r=>r.fulfill({contentType:'text/html',body:`<!doctype html><style>
+ *{box-sizing:border-box}body{margin:0;background:#242525;color:white}#scroll{position:absolute;left:300px;top:52px;right:0;bottom:0;overflow-x:hidden;overflow-y:auto}
+ #answer{width:600px;margin:40px auto}.md-table-scroll{overflow-x:auto;contain:layout paint}table{border-collapse:collapse}td{width:300px;min-width:300px;height:40px;background:rgb(255,211,0)}
+ </style><div id="scroll"><div style="height:200px">Pergunta</div><div data-testid="assistant-message" id="answer"><div data-perf-reply-text><p style="height:300px;margin:0">Texto</p><div class="md-table-scroll"><table><tr><td>a</td><td>b</td><td id="last">c</td></tr></table></div><p style="height:300px;margin:0">Fim</p></div></div></div>`}));
+ await page.goto('https://claude.ai/chat/wide');
+ const wrapper=page.locator('.md-table-scroll');
+ expect(await wrapper.evaluate(n=>n.scrollWidth>n.clientWidth)).toBe(true);
+ const result=await page.evaluate(script());expect(result.ok,result.error).toBe(true);
+ try{
+  expect(result.value.width).toBeGreaterThanOrEqual(900);
+  expect(await page.locator('[data-perf-reply-text]').evaluate(n=>n.getBoundingClientRect().width)).toBe(600);
+  let y=0,tiles=0;while(y<result.value.height-.1){let x=0,row=Infinity;while(x<result.value.width-.1){
+   const tile=await page.evaluate(async({x,y})=>globalThis.__iaTecShot.step({x,y}),{x,y});
+   expect(tile.width).toBeGreaterThan(0);expect(tile.height).toBeGreaterThan(0);
+   x+=tile.width;row=Math.min(row,tile.height);expect(++tiles).toBeLessThan(100);
+  }y+=row;}
+ }finally{await page.evaluate(()=>globalThis.__iaTecShot?.cleanup());}
+ expect(await wrapper.evaluate(n=>[getComputedStyle(n).overflowX,getComputedStyle(n).contain])).toEqual(['auto','layout paint']);
+});

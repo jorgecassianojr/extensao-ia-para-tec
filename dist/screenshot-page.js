@@ -142,8 +142,9 @@ var IATecScreenshot = (() => {
       delete globalThis.__iaTecShot;
     }
     timer = setTimeout(cleanup, 12e4);
+    const parts = [...blocks];
     function bounds() {
-      const rects = blocks.map((b) => b.getBoundingClientRect());
+      const rects = parts.map((b) => b.getBoundingClientRect());
       const left = Math.min(...rects.map((r) => r.left)), top = Math.min(...rects.map((r) => r.top));
       return { left, top, width: Math.max(...rects.map((r) => r.right)) - left, height: Math.max(...rects.map((r) => r.bottom)) - top };
     }
@@ -173,6 +174,13 @@ var IATecScreenshot = (() => {
         }
         return true;
       };
+      for (const block of blocks) for (const el of block.querySelectorAll("*")) {
+        if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 3 && /auto|scroll/.test(getComputedStyle(el).overflowX)) {
+          set(el, "overflow", "visible");
+          set(el, "contain", "none");
+          parts.push(...el.children);
+        }
+      }
       await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 1800))]);
       await settle();
       initial = bounds();

@@ -50,7 +50,9 @@ export async function prepareOriginal(){
   document.removeEventListener('wheel',cancel,true);document.removeEventListener('touchmove',cancel,true);document.removeEventListener('keydown',key,true);removeEventListener('scroll',mute,true);delete globalThis.__iaTecShot;
  }
  timer=setTimeout(cleanup,120000);
- function bounds(){const rects=blocks.map(b=>b.getBoundingClientRect());const left=Math.min(...rects.map(r=>r.left)),top=Math.min(...rects.map(r=>r.top));return {left,top,width:Math.max(...rects.map(r=>r.right))-left,height:Math.max(...rects.map(r=>r.bottom))-top};}
+ // Answer blocks plus content unclipped from horizontal scrollers inside them.
+ const parts=[...blocks];
+ function bounds(){const rects=parts.map(b=>b.getBoundingClientRect());const left=Math.min(...rects.map(r=>r.left)),top=Math.min(...rects.map(r=>r.top));return {left,top,width:Math.max(...rects.map(r=>r.right))-left,height:Math.max(...rects.map(r=>r.bottom))-top};}
  const viewport={width:innerWidth,height:innerHeight};let initial;
  // A hidden tab may stop animation frames. Always wake up to report cancellation.
  const settle=()=>new Promise(resolve=>{const timeout=setTimeout(resolve,200);requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(timeout);resolve();}));});
@@ -59,6 +61,12 @@ export async function prepareOriginal(){
   const b=bounds();if(initial&&(Math.abs(b.width-initial.width)>1||Math.abs(b.height-initial.height)>1))throw Error('O tamanho da resposta mudou durante a captura. Aguarde o carregamento e tente novamente.');return b;
  }
  try {
+  // Claude.ai puts tables in a horizontal scroller with paint containment. When a
+  // table is wider than the column, let it extend to the right instead of failing;
+  // the text keeps its line breaks and the image becomes wider.
+  for(const block of blocks)for(const el of block.querySelectorAll('*')){
+   if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3&&/auto|scroll/.test(getComputedStyle(el).overflowX)){set(el,'overflow','visible');set(el,'contain','none');parts.push(...el.children);}
+  }
   await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1800))]);await settle();initial=bounds();
   // Reserve scroll room so the last tile can clear the site's composer.
   spacer.style.height=spacer.style.minHeight=`${Math.ceil(initial.height+innerHeight)}px`;
