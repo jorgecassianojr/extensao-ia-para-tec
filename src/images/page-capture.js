@@ -75,9 +75,8 @@ export async function prepareOriginal(){
   // also brings nested scroll containers into view before fixing image bounds.
   blocks[0].scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
   await settle();initial=bounds();
-  for(const block of blocks)for(const el of [block,...block.querySelectorAll('*')]){
-   if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3&&/auto|scroll|hidden/.test(getComputedStyle(el).overflowX))throw Error('Há conteúdo cortado horizontalmente na resposta. Amplie a janela ou a tabela antes de capturar.');
-  }
+  // Hidden overflow (citation chips with ellipsis, screen-reader text) is clipped
+  // by design and looks the same on screen, so it is captured as displayed.
   async function step({y:offset,x:offsetX=0}){
    let b=assertStable();const clip=scroller===document.scrollingElement?{top:0,bottom:innerHeight,left:0,right:innerWidth}:scroller.getBoundingClientRect();
    const safeTop=Math.max(0,clip.top+scroller.clientTop)+72,safeBottom=Math.min(innerHeight,clip.bottom)-160;

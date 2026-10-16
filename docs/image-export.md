@@ -11,8 +11,8 @@ Arquivos: `src/images/page-capture.js` prepara/rola/restaura a página; `origina
 - A localização da resposta é compartilhada com a extração textual para manter a identidade da fonte. Usuário, raciocínio recolhido e mensagens anteriores não entram no recorte dos blocos de resposta.
 - PNG original preserva as quebras de linha, o tema e a aparência da fonte, capturada na resolução nativa do navegador (sem ampliação por transform). A ampliação de 2× foi retirada a pedido do usuário para investigar a regressão. A costura cobre linhas e colunas de trechos; os estilos originais são restaurados ao terminar ou cancelar. Não usa o conversor nem html-to-image. Rolagem interna é reconhecida mesmo quando uma resposta curta ainda não ultrapassa a altura da área.
 - O usuário autorizou host_permissions <all_urls> para que captureVisibleTab funcione também após selecionar uma conversa em outra aba. O seletor consulta apenas abas de Claude e ChatGPT e a extração valida esses provedores. Não há debugger.
-- Antes e depois de cada screenshot, verifica aba/URL e geometria. Troca de aba, rolagem manual, janela pequena, conteúdo cortado por `overflow: hidden` ou sobreposição produzem falha explícita, sem exportar uma imagem parcial. A extração textual permanece disponível.
-- Tabelas e outros blocos com rolagem horizontal própria (`overflow-x: auto/scroll`, como o `md-table-scroll` do Claude, que também usa `contain: layout paint`) mais largos que a coluna são liberados durante a captura: o conteúdo se estende à direita, o texto mantém as quebras e o PNG fica mais largo. Estilos restaurados na limpeza.
+- Antes e depois de cada screenshot, verifica aba/URL e geometria. Troca de aba, rolagem manual, janela pequena ou sobreposição produzem falha explícita, sem exportar uma imagem parcial. A extração textual permanece disponível.
+- Tabelas e outros blocos com rolagem horizontal própria (`overflow-x: auto/scroll`, como o `md-table-scroll` do Claude, que também usa `contain: layout paint`) mais largos que a coluna são liberados durante a captura: o conteúdo se estende à direita, o texto mantém as quebras e o PNG fica mais largo. Estilos restaurados na limpeza. Recortes intencionais com `overflow: hidden` (etiquetas de citação com reticências, texto `sr-only`) são capturados como aparecem na tela.
 - A rolagem, a seleção e os estilos temporários são restaurados em finally; há uma limpeza de emergência em 120 segundos. A captura tem limite de 90 segundos. Elementos externos à resposta e aos seus ancestrais são temporariamente ocultos, inclusive painéis fora do contêiner de rolagem e descendentes que declaram visibilidade própria.
 - Capturas são espaçadas em pelo menos 650 ms, inclusive entre duas respostas, para respeitar a quota global do Chrome. Cliques simultâneos não iniciam capturas concorrentes.
 - Limites locais: até 60.000 px de altura CSS e 10.000 px de largura; raster final até 30.000 px por lado e aproximadamente 48 megapixels. Acima do limite de raster, reduz a resolução de toda a imagem e avisa. Acima do limite de conteúdo, avisa sem cortar.
@@ -67,6 +67,14 @@ Sintoma relatado: “Há conteúdo cortado horizontalmente na resposta” na con
 Causa observada na página real: a primeira tabela (8 colunas) exige no mínimo 713 px; a coluna da resposta do Claude tem até 736 px. Com a janela um pouco menor ou painel lateral aberto, a tabela rola dentro de `div.md-table-scroll` (`overflow-x: auto`, `contain: layout paint`) e a verificação recusava a captura. Em 1920 px a falha não ocorre.
 
 Correção: antes de medir, elementos com rolagem horizontal própria e conteúdo excedente recebem `overflow: visible` e `contain: none`; seus filhos entram no retângulo da captura, cuja costura horizontal já existia. `overflow: hidden` continua bloqueando. Teste de layout novo falhou com a mensagem relatada antes da correção e passa depois; verificado na página real com a coluna reduzida a 650 px: retângulo de 713 px, nenhum elemento sinalizado. npm test 30/30; Playwright 16 passaram e 2 pulados (TEST_CHROMIUM ausente). Não verificado: clique real no ícone da extensão instalada.
+
+## Correção: etiquetas de citação truncadas — 16/10/2026
+
+Sintoma relatado: a mesma mensagem de conteúdo cortado em uma resposta com pesquisa na web (exemplo compartilhado em claude.ai/share/72788c2b-…).
+
+Causa observada na página real: as únicas ocorrências dentro do markdown da resposta eram as etiquetas de fonte das citações (`max-w-[180px]`, `overflow: hidden`, `text-overflow: ellipsis`), por exemplo “Título VI - Da Tributação e do Orçamento +2”. É um recorte de projeto, idêntico na tela; o usuário não tem como ampliá-lo. Fora do markdown havia ainda títulos `sr-only`.
+
+Correção: removida a verificação residual de `overflow: hidden`. Após a correção de 10/10, ela só sinalizava recortes intencionais; caixas com rolagem própria continuam sendo liberadas. Teste de layout com etiqueta truncada falhou com a mensagem relatada antes e passa depois. npm test 30/30; Playwright 17 passaram e 2 pulados.
 
 SHA-256 da entrega anterior (captura nativa com estabilização da rolagem; screenshot-page.js atualizado em 09/10/2026):
 

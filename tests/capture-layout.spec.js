@@ -59,3 +59,17 @@ test('tabela mais larga que a coluna do Claude é capturada inteira, sem reflow 
  }finally{await page.evaluate(()=>globalThis.__iaTecShot?.cleanup());}
  expect(await wrapper.evaluate(n=>[getComputedStyle(n).overflowX,getComputedStyle(n).contain])).toEqual(['auto','layout paint']);
 });
+
+test('etiqueta de citação truncada com reticências no Claude não impede a captura',async({page})=>{
+ await page.setViewportSize({width:1080,height:900});
+ // Claude.ai's web-search source chips clip their title by design (max 180px, ellipsis).
+ await page.route('https://claude.ai/chat/chip',r=>r.fulfill({contentType:'text/html',body:`<!doctype html><style>
+ *{box-sizing:border-box}body{margin:0;background:#242525;color:white}#scroll{position:absolute;left:300px;top:52px;right:0;bottom:0;overflow-x:hidden;overflow-y:auto}
+ #answer{width:600px;margin:40px auto}.chip{display:inline-flex;max-width:180px;overflow:hidden}.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ </style><div id="scroll"><div style="height:200px">Pergunta</div><div data-testid="assistant-message" id="answer"><div data-perf-reply-text><p style="height:300px;margin:0">Texto <a class="chip" href="#"><span>Título VI - Da Tributação e do Orçamento +2</span></a></p></div></div></div>`}));
+ await page.goto('https://claude.ai/chat/chip');
+ expect(await page.locator('.chip span').evaluate(n=>n.scrollWidth>n.clientWidth+3)).toBe(true);
+ const result=await page.evaluate(script());
+ try{expect(result.ok,result.error).toBe(true);expect(result.value.width).toBe(600);}
+ finally{await page.evaluate(()=>globalThis.__iaTecShot?.cleanup());}
+});

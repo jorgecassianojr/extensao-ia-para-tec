@@ -40,7 +40,7 @@ Ao clicar no ícone com uma conversa ativa, a extensão extrai o texto e, por pa
 - O Chrome pode pedir acesso novamente em outra sessão. Use **Permitir acesso** ou clique para baixar novamente. Se o acesso estiver indisponível, a extensão mantém o último PNG capturado localmente e avisa, sem escolher outra pasta silenciosamente. Uma nova captura substitui esse PNG pendente.
 - Desmarque **Baixar PNG original ao capturar a resposta** se quiser apenas converter texto. Essa preferência é salva.
 
-A captura original costura screenshots da área da resposta, sem recriar o conteúdo em HTML. Elementos fixos de interface externos à resposta são ocultados temporariamente para não cobrir o texto. Conteúdo horizontalmente cortado, layout modificado durante a captura ou sobreposição impedem o PNG e geram aviso; a conversão de texto continua. Os detalhes técnicos e as limitações verificadas estão em [docs/image-export.md](docs/image-export.md).
+A captura original costura screenshots da área da resposta, sem recriar o conteúdo em HTML. Elementos fixos de interface externos à resposta são ocultados temporariamente para não cobrir o texto. Tabelas mais largas que a coluna são capturadas inteiras, estendendo a imagem à direita. Layout modificado durante a captura ou sobreposição impedem o PNG e geram aviso; a conversão de texto continua. Os detalhes técnicos e as limitações verificadas estão em [docs/image-export.md](docs/image-export.md).
 
 Para receber esta atualização, recarregue a extensão em chrome://extensions e atualize a aba do conversor com F5. A nova permissão **downloads** permite salvar os PNGs.
 
