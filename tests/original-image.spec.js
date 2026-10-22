@@ -1,11 +1,11 @@
 import {test,expect,chromium} from '@playwright/test';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';
-const executablePath=process.env.TEST_CHROMIUM||'C:/Users/Jorge/AppData/Local/ms-playwright/chromium-1228/chrome-win64/chrome.exe';
+const executablePath=process.env.TEST_CHROMIUM||chromium.executablePath();
 function fixture(provider,count=24){const bands=Array.from({length:count},(_,i)=>`<div style="position:relative;height:100px;background:rgb(${20+i*7},${50+i*3},${90+i*4})">Faixa ${i+1}<span style="position:absolute;right:0;top:0;width:40px;height:100px;background:rgb(255,211,0)"></span></div>`).join('');
  return `<!doctype html><style>*{box-sizing:border-box}body{margin:0;background:#242525;color:white;font:18px Arial}#scroll{position:absolute;top:50px;bottom:0;left:180px;right:0;overflow:auto;scrollbar-gutter:stable both-edges;scroll-behavior:smooth;${provider==='chatgpt'?'display:flex;flex-direction:column-reverse;':''}}#thread{container-type:inline-size;overflow-x:clip;display:flex;flex-direction:column;flex-shrink:0;min-height:100%}#answer{width:600px;margin:0 auto}.header{position:fixed;top:0;height:60px;width:100%;background:red;z-index:3}.composer{position:fixed;bottom:0;height:140px;left:180px;right:0;background:blue;z-index:3}</style><div class="header">Não deve aparecer</div><div id="scroll"><div id="thread"><div style="height:200px;flex-shrink:0">Pergunta do usuário</div><div id="answer" ${provider==='claude'?'data-testid="assistant-message"':'data-local-conversation-final-assistant="true"'}><div ${provider==='claude'?'data-perf-reply-text':'data-markdown-text-style="assistant-message"'}>${bands}</div></div><div id="actions" style="position:relative;height:50px;flex-shrink:0;background:red">Ações</div></div></div><div class="composer">Não deve aparecer</div>`;
 }
 test('PNG original das duas IAs costura pixels de toda a resposta e restaura a página',async()=>{
  test.setTimeout(90000);test.skip(!fs.existsSync(executablePath));
- const extensionPath=fs.mkdtempSync(path.join(os.tmpdir(),'ia-tec-image-test-'));fs.cpSync(path.resolve('dist'),extensionPath,{recursive:true});
+ const extensionPath=fs.mkdtempSync(path.join(os.tmpdir(),'ia-tec-image-test-'));fs.cpSync(path.resolve('extensao-chrome'),extensionPath,{recursive:true});
  const manifest=JSON.parse(fs.readFileSync(path.join(extensionPath,'manifest.json'),'utf8'));
  // Use production permissions; expose only the action handler in the test copy.
  expect(manifest.host_permissions).toEqual(['<all_urls>']);fs.appendFileSync(path.join(extensionPath,'background.js'),'\nglobalThis.__testAction=handleAction;');

@@ -34,3 +34,14 @@ O detector Impeccable executou em modo degradado (dependências de parser ausent
 - Igualdade pixel a pixel dos detalhes do editor TEC. A identidade de cores base está verificada, a prévia continua aproximada.
 
 Não houve commit, push, publicação, alteração de outra extensão ou envio de mensagens às IAs.
+
+## Consolidação — 22/10/2026
+
+- Nome do manifesto alterado para **Extensão IA → Tec Concursos**; versão técnica `0.1.0` e permissões preservadas.
+- `extensao-chrome/` é a única saída instalável. Compilação, servidor local e testes agora consomem essa pasta. `dist/` foi removida após a validação.
+- `npm run build`: aprovado. Comparação binária dos 14 arquivos com o pacote anterior: os 13 arquivos além do manifesto permaneceram idênticos; no manifesto mudou somente o nome. Bibliotecas, fontes, ícones e licenças estão dentro do pacote.
+- `node --test --test-isolation=none tests/*.test.js`: **30 aprovados**, nenhum ignorado.
+- `npm run test:ui`: **19 aprovados**, nenhum ignorado, incluindo instalação em perfil isolado, captura de Claude/ChatGPT sintéticos, reutilização da aba, geração de PNG original/editado, persistência de preferências, cópia e sanitização.
+- As duas alterações locais preexistentes nos testes (uso de `chromium.executablePath()`) foram preservadas. Evidências visuais históricas foram preservadas sem substituição pelas imagens desta execução.
+- Limpeza: removidos o pacote duplicado `dist/`, resultados temporários de testes e o backup temporário criado para preservar as evidências. Código, dependências de desenvolvimento, testes, documentação, arte original e histórico Git mantidos. Nenhum arquivo `.har` foi encontrado no projeto.
+- Limites: testes de integração usam cópia temporária e ponte para acionar o handler; não verificam o gesto real no ícone no perfil pessoal, conversas autenticadas, migração dos dados da instalação antiga ou colagem no TEC real. A instalação da nova pasta no perfil pessoal não foi executada.

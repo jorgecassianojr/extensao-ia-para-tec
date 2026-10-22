@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs';
-const script=()=>fs.readFileSync('dist/screenshot-page.js','utf8');
+const script=()=>fs.readFileSync('extensao-chrome/screenshot-page.js','utf8');
 
 for(const reverse of [false,true])for(const position of ['início','meio','fim'])test(`captura nativa desde ${position} em contêiner ${reverse?'invertido do ChatGPT':'normal do Claude'}`,async({page})=>{
  await page.setViewportSize({width:1080,height:900});

@@ -1,4 +1,4 @@
-# IA para TEC
+# Extensão IA → Tec Concursos
 
 Extensão local do Chrome para capturar a última resposta do Claude ou ChatGPT, editar em duas colunas e copiar com formatação para suas anotações.
 
@@ -7,8 +7,8 @@ Extensão local do Chrome para capturar a última resposta do Claude ou ChatGPT,
 1. Abra `chrome://extensions` na barra de endereços.
 2. Ative **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação**.
-4. Selecione **C:\Claude-Code\md-para-tec\dist** (a pasta dist, não a raiz do projeto).
-5. No menu de extensões do Chrome, fixe **IA para TEC** na barra.
+4. Selecione **C:\Claude-Code\extensao-ia-para-tec\extensao-chrome** (a pasta extensao-chrome, não a raiz do projeto).
+5. No menu de extensões do Chrome, fixe **Extensão IA → Tec Concursos** na barra.
 
 Esta é uma instalação local, sem publicação na Chrome Web Store. Chrome 120 ou posterior. Não é necessário executar npm ou manter um servidor aberto para usar a extensão.
 
@@ -59,6 +59,16 @@ Permissões: activeTab (acesso temporário à aba do clique), scripting (extraç
 
 ## Desenvolvimento
 
-`npm ci` instala as versões fixadas. `npm test` executa testes unitários; `npm run build` gera dist; `npm run test:ui` executa Playwright usando Chrome instalado para UI. A integração de extensão usa Chromium em perfil temporário; defina TEST_CHROMIUM com o caminho do executável, se diferente do caminho local registrado no teste. Sem ele, esse cenário é explicitamente ignorado.
+`npm ci` instala as versões fixadas. `npm test` executa testes unitários; `npm run build` gera `extensao-chrome/`; `npm run test:ui` executa Playwright usando Chrome instalado para UI. A integração de extensão usa Chromium em perfil temporário; defina TEST_CHROMIUM com o caminho do executável, se diferente do Chromium instalado pelo Playwright. Sem ele, esse cenário é explicitamente ignorado.
 
 Após alterar o código: compile novamente e clique em Recarregar na extensão em chrome://extensions. Reabra a aba do conversor para usar os arquivos atualizados. A versão inicial é 0.1.0; não houve publicação.
+
+## Organização do projeto
+
+- `extensao-chrome/`: único pacote pronto para carregar no Chrome, com manifesto, scripts, estilos, ícones, fontes e licenças locais. Pode ser usado sem as demais pastas e sem Node.js.
+- `extension/` e `src/`: fontes necessárias para manutenção e recompilação; `extension/` isoladamente não é uma extensão instalável completa.
+- `scripts/`, `tests/`, `package.json`, `package-lock.json` e `playwright.config.js`: compilação e validação reproduzíveis. `node_modules/` contém as dependências locais de desenvolvimento e pode ser recriado com `npm ci`.
+- `docs/`, `PRODUCT.md`, `DESIGN.md` e `.impeccable/`: documentação, decisões e evidências para continuidade. Referências a `dist/` nos relatórios antigos descrevem a organização da época; o caminho atual é `extensao-chrome/`.
+- `ícone extensão.png`: arte original dos ícones. `.git/` preserva o histórico local.
+
+A reorganização de 22/10/2026 manteve a versão técnica `0.1.0`; o Chrome pode exibi-la separadamente do nome. Se a instalação anterior aponta para `dist/`, use **Carregar sem compactação** e selecione `extensao-chrome/`. Recarregar a entrada antiga não muda seu caminho. A mudança de pasta pode gerar outro ID de extensão; os rascunhos e preferências da instalação anterior não são migrados automaticamente. Preserve o conteúdo necessário antes de remover a entrada antiga.
