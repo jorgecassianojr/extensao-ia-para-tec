@@ -82,3 +82,40 @@ SHA-256 da entrega anterior (captura nativa com estabilização da rolagem; scre
 - dist/background.js: aca46b23543689c0b17a60b05d6ab985acb8c59fb4a3fdef9240a40a0ab7240c
 - dist/screenshot-page.js: b6f8c0399fbd217888509a78cf892bac756e84079e721ee46c9c213813db0d03
 - dist/app.js: 3a2d00c3852b61e141a88feed45467cafee8b34bbaf84fb51e82c31d4832858c
+
+## Correção: pasta que parou de responder depois de atualizar o Chrome — 19/11/2026
+
+Sintoma relatado: “não está salvando o print na pasta”, sem nenhuma mensagem. O clique no ícone convertia o texto, mas o PNG não chegava à pasta; os botões de baixar do conversor também não salvavam.
+
+Causa: o Chrome foi atualizado para a versão 158.0.8127.37. A pasta escolhida **antes** da atualização fica guardada como `FileSystemDirectoryHandle` no IndexedDB `ia-tec-images`, store `items`, chave `directory`. Depois da atualização, qualquer chamada nesse handle (`queryPermission`, `requestPermission`, `getFileHandle`, `keys()`) fica pendente para sempre, no service worker e nas páginas da extensão. A mesma pasta escolhida de novo pelo `showDirectoryPicker` responde na hora. O diagnóstico foi feito ao vivo na extensão irmã `extensao-tec`, com o mesmo Chrome; detalhes em `C:\Claude-Code\extensao-tec\docs\CAPTURA-QUESTAO-E-DESTINO-DOWNLOADS.md`. Como a extensão esperava sem prazo:
+
+- o salvamento automático do ícone ficava preso dentro de `navigator.locks.request`, segurando a trava da numeração (`ia-tec-image-sequence-*`);
+- `capturing` não voltava a `false` no service worker, e novos cliques no ícone eram ignorados;
+- no conversor, `busy` ficava `true` e os botões de baixar não respondiam; **Permitir acesso** também ficava calado.
+
+Como resolver (aluno): recarregar a extensão em chrome://extensions, abrir o conversor, clicar em **Escolher pasta** e selecionar a pasta dos prints de novo (com “Permitir em todas as visitas”, se o Chrome oferecer). Saída imediata alternativa: **Usar Downloads**, que grava por `chrome.downloads` em Downloads/IA para TEC sem usar o handle.
+
+Correção no código:
+
+- `src/images/save.js`: `folderPermission(directory, ms = FOLDER_TIMEOUT_MS)` faz `Promise.race` de `queryPermission` com um prazo de 5 s. Quando estoura, lança “A pasta escolhida não respondeu (o Chrome pode ter sido atualizado). Clique em “Escolher pasta” e selecione a pasta de novo.” É usada em `saveResponseImage` e `saveImage`. O erro sai de dentro do lock, que é liberado para a próxima imagem.
+- `src/ui/images.js`: `download()` e **Permitir acesso** chamam `folderPermission` antes de `requestPermission`. `requestPermission` continua sem prazo de propósito, porque espera o aluno responder ao prompt do Chrome.
+- **Não remova o prazo.** Sem ele, uma pasta inválida volta a travar calada e a segurar a numeração.
+
+Testes: em `tests/images.test.js`, a pasta travada vira erro com orientação, e a trava da numeração é liberada para a próxima imagem. Em `tests/images.spec.js`, **Permitir acesso** e **Baixar PNG editado** com a pasta travada mostram o aviso, e o botão de baixar volta a ficar disponível. Antes da correção de **Permitir acesso**, o teste do Playwright esperou 10 s sem nenhuma mensagem, como no Chrome do aluno. npm test 32/32; Playwright 20/20 (no Chrome 158 instalado, com o Chromium isolado para a integração da extensão). O build normal (`npm run build`) gera nos pacotes só esta mudança. Verificado no Chrome do aluno: depois de recarregar a extensão e reescolher a pasta, o PNG foi salvo.
+
+Diagnóstico, se voltar a acontecer: em chrome://extensions, abra o link “service worker” da extensão (digite `allow pasting` se o Chrome pedir) e cole o comando abaixo. Ele só lê.
+
+```js
+(async () => {
+  const limite = (p, nome) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("sem resposta em 5 s")), 5000))])
+    .then((v) => console.log("DIAG", nome, "→", v), (e) => console.log("DIAG", nome, "✗", e.name, e.message));
+  const banco = await new Promise((ok, falha) => { const r = indexedDB.open("ia-tec-images", 1); r.onsuccess = () => ok(r.result); r.onerror = () => falha(r.error); });
+  const pasta = await new Promise((ok, falha) => { const r = banco.transaction("items").objectStore("items").get("directory"); r.onsuccess = () => ok(r.result); r.onerror = () => falha(r.error); });
+  banco.close();
+  console.log("DIAG pasta guardada:", pasta?.kind, pasta?.name);
+  await limite(pasta.queryPermission({ mode: "readwrite" }), "A permissão");
+  await limite(pasta.getFileHandle("diag-arquivo-que-nao-existe.txt").then(() => "existe"), "B abrir arquivo inexistente");
+})();
+```
+
+Resultado saudável: A `granted` (ou `prompt`, que se resolve com **Permitir acesso**) e B `NotFoundError`. “sem resposta em 5 s” em A ou B indica o handle inválido: reescolha a pasta. Se continuar travando mesmo com uma pasta escolhida de novo, o Chrome quebrou o acesso a pastas para extensões; o caminho é gravar por `chrome.downloads`, que já existe em `saveImage` quando não há pasta escolhida.

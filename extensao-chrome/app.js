@@ -2028,7 +2028,7 @@
     }
     return 0;
   }
-  function clearTimeout(timer) {
+  function clearTimeout2(timer) {
     globalWindow.clearTimeout(timer);
   }
   var init_set_timeout = __esm({
@@ -2119,7 +2119,7 @@
         }
         clearLabel(label) {
           if (label && this.timers.has(label)) {
-            clearTimeout(this.timers.get(label));
+            clearTimeout2(this.timers.get(label));
             this.timers.delete(label);
             this.__callbacks.delete(label);
           }
@@ -2128,7 +2128,7 @@
           if (isString(timerOrLabel)) {
             return this.clearLabel(timerOrLabel);
           }
-          clearTimeout(timerOrLabel);
+          clearTimeout2(timerOrLabel);
           this.timers.delete(timerOrLabel);
           this.__callbacks.delete(timerOrLabel);
         }
@@ -2169,7 +2169,7 @@
               if (!timer && firstCallImmediately) {
                 callFn(...args);
               }
-              clearTimeout(timer);
+              clearTimeout2(timer);
               timer = this.setTimeout(() => callFn(...args), isFunction(timeout) ? timeout() : timeout);
               this.timers.set(fn2, timer);
             }
@@ -2362,7 +2362,7 @@
           this.__requestsIdle.forEach((key) => this.cancelIdleCallback(key));
           this.__requestsRaf.forEach((key) => this.cancelAnimationFrame(key));
           this.__controllers.forEach((controller) => controller.abort());
-          this.timers.forEach((key) => clearTimeout(this.timers.get(key)));
+          this.timers.forEach((key) => clearTimeout2(this.timers.get(key)));
           this.timers.clear();
           this.promisesRejections.forEach((reject) => reject());
           this.promisesRejections.clear();
@@ -5454,7 +5454,7 @@
     cleanFromWord: () => cleanFromWord,
     clearAlign: () => clearAlign,
     clearCenterAlign: () => clearCenterAlign,
-    clearTimeout: () => clearTimeout,
+    clearTimeout: () => clearTimeout2,
     cns: () => cns,
     colorToHex: () => colorToHex,
     completeUrl: () => completeUrl,
@@ -33127,6 +33127,14 @@ Please report this to https://github.com/markedjs/marked.`, e) {
   }
 
   // src/images/save.js
+  var FOLDER_TIMEOUT_MS = 5e3;
+  function folderPermission(directory, ms = FOLDER_TIMEOUT_MS) {
+    let timer;
+    const late = new Promise((_2, reject) => {
+      timer = setTimeout(() => reject(Error("A pasta escolhida n\xE3o respondeu (o Chrome pode ter sido atualizado). Clique em \u201CEscolher pasta\u201D e selecione a pasta de novo.")), ms);
+    });
+    return Promise.race([directory.queryPermission({ mode: "readwrite" }), late]).finally(() => clearTimeout(timer));
+  }
   async function resetImageSequences(provider = "all") {
     const sources = provider === "all" ? ["claude", "chatgpt"] : [provider];
     if (sources.some((source) => !["claude", "chatgpt"].includes(source))) throw Error("Selecione a contagem do Claude ou GPT.");
@@ -33136,7 +33144,7 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     const source = ["claude", "chatgpt"].includes(provider) ? provider : "manual";
     return navigator.locks.request(`ia-tec-image-sequence-${source}`, async () => {
       const directory = options2.directory === void 0 ? await imageData("get", "directory") : options2.directory;
-      if (directory && await directory.queryPermission({ mode: "readwrite" }) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
+      if (directory && await folderPermission(directory, options2.folderTimeoutMs) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
       const key = `image-sequence-${source}`;
       let sequence = (await imageData("get", key) || 0) + 1, filename;
       while (true) {
@@ -33155,10 +33163,10 @@ Please report this to https://github.com/markedjs/marked.`, e) {
       return { ...result, filename };
     });
   }
-  async function saveImage(blob, filename, { directory, downloads = globalThis.chrome?.downloads } = {}) {
+  async function saveImage(blob, filename, { directory, downloads = globalThis.chrome?.downloads, folderTimeoutMs } = {}) {
     if (directory === void 0) directory = await imageData("get", "directory");
     if (directory) {
-      if (await directory.queryPermission({ mode: "readwrite" }) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
+      if (await folderPermission(directory, folderTimeoutMs) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
       const file = await directory.getFileHandle(filename, { create: true });
       const writer = await file.createWritable();
       try {
@@ -34111,7 +34119,7 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     };
     $3("folder-access").onclick = async () => {
       try {
-        if (directory && await directory.requestPermission({ mode: "readwrite" }) === "granted") say("Acesso \xE0 pasta autorizado. Voc\xEA j\xE1 pode baixar a imagem.");
+        if (directory && (await folderPermission(directory) === "granted" || await directory.requestPermission({ mode: "readwrite" }) === "granted")) say("Acesso \xE0 pasta autorizado. Voc\xEA j\xE1 pode baixar a imagem.");
         else say("Acesso n\xE3o autorizado. Escolha outra pasta ou use Downloads.", true);
       } catch (error2) {
         say(error2.message, true);
@@ -34137,7 +34145,7 @@ Please report this to https://github.com/markedjs/marked.`, e) {
         if (getDraft().captureId === operationCaptureId) say(text2, error2);
       };
       try {
-        if (directory && await directory.queryPermission({ mode: "readwrite" }) !== "granted" && await directory.requestPermission({ mode: "readwrite" }) !== "granted") throw Error("Acesso \xE0 pasta n\xE3o autorizado. Escolha outra pasta ou use Downloads.");
+        if (directory && await folderPermission(directory) !== "granted" && await directory.requestPermission({ mode: "readwrite" }) !== "granted") throw Error("Acesso \xE0 pasta n\xE3o autorizado. Escolha outra pasta ou use Downloads.");
         report(kind === "original" ? "Salvando a imagem original\u2026" : "Gerando a imagem do resultado editado\u2026");
         const record = kind === "original" ? operationOriginal : await renderEditorImage(editor2.root, $3("editor-shell").dataset.theme, Number($3("image-width").value));
         if (!record?.blob) throw Error("Capture uma resposta pelo \xEDcone da extens\xE3o para obter sua imagem original.");

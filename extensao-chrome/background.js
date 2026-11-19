@@ -220,11 +220,19 @@ async function imageData(action, key, value) {
 }
 
 // src/images/save.js
+var FOLDER_TIMEOUT_MS = 5e3;
+function folderPermission(directory, ms = FOLDER_TIMEOUT_MS) {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Error("A pasta escolhida n\xE3o respondeu (o Chrome pode ter sido atualizado). Clique em \u201CEscolher pasta\u201D e selecione a pasta de novo.")), ms);
+  });
+  return Promise.race([directory.queryPermission({ mode: "readwrite" }), late]).finally(() => clearTimeout(timer));
+}
 async function saveResponseImage(blob, provider, options = {}) {
   const source = ["claude", "chatgpt"].includes(provider) ? provider : "manual";
   return navigator.locks.request(`ia-tec-image-sequence-${source}`, async () => {
     const directory = options.directory === void 0 ? await imageData("get", "directory") : options.directory;
-    if (directory && await directory.queryPermission({ mode: "readwrite" }) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
+    if (directory && await folderPermission(directory, options.folderTimeoutMs) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
     const key = `image-sequence-${source}`;
     let sequence2 = (await imageData("get", key) || 0) + 1, filename;
     while (true) {
@@ -243,10 +251,10 @@ async function saveResponseImage(blob, provider, options = {}) {
     return { ...result, filename };
   });
 }
-async function saveImage(blob, filename, { directory, downloads = globalThis.chrome?.downloads } = {}) {
+async function saveImage(blob, filename, { directory, downloads = globalThis.chrome?.downloads, folderTimeoutMs } = {}) {
   if (directory === void 0) directory = await imageData("get", "directory");
   if (directory) {
-    if (await directory.queryPermission({ mode: "readwrite" }) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
+    if (await folderPermission(directory, folderTimeoutMs) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
     const file = await directory.getFileHandle(filename, { create: true });
     const writer = await file.createWritable();
     try {

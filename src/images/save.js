@@ -1,5 +1,15 @@
 import {imageData} from './database.js';
 import {imageFilename} from './geometry.js';
+// Chrome 158 (2026-11-19): a folder handle stored before the update stopped
+// answering — queryPermission/getFileHandle never settle, in the service worker
+// and in the converter page; the same folder picked again answers at once.
+// Without a deadline the save hung silently and kept the sequence lock.
+export const FOLDER_TIMEOUT_MS=5000;
+export function folderPermission(directory,ms=FOLDER_TIMEOUT_MS){
+ let timer;
+ const late=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('A pasta escolhida não respondeu (o Chrome pode ter sido atualizado). Clique em “Escolher pasta” e selecione a pasta de novo.')),ms);});
+ return Promise.race([directory.queryPermission({mode:'readwrite'}),late]).finally(()=>clearTimeout(timer));
+}
 export async function resetImageSequences(provider='all'){
  const sources=provider==='all'?['claude','chatgpt']:[provider];
  if(sources.some(source=>!['claude','chatgpt'].includes(source)))throw Error('Selecione a contagem do Claude ou GPT.');
@@ -11,7 +21,7 @@ export async function saveResponseImage(blob,provider,options={}){
  const source=['claude','chatgpt'].includes(provider)?provider:'manual';
  return navigator.locks.request(`ia-tec-image-sequence-${source}`,async()=>{
   const directory=options.directory===undefined?await imageData('get','directory'):options.directory;
-  if(directory&&await directory.queryPermission({mode:'readwrite'})!=='granted')throw Error('Renove o acesso à pasta em “Permitir acesso” e baixe a imagem novamente.');
+  if(directory&&await folderPermission(directory,options.folderTimeoutMs)!=='granted')throw Error('Renove o acesso à pasta em “Permitir acesso” e baixe a imagem novamente.');
   const key=`image-sequence-${source}`;
   let sequence=(await imageData('get',key)||0)+1,filename;
   while(true){
@@ -25,10 +35,10 @@ export async function saveResponseImage(blob,provider,options={}){
   return {...result,filename};
  });
 }
-export async function saveImage(blob,filename,{directory,downloads=globalThis.chrome?.downloads}={}){
+export async function saveImage(blob,filename,{directory,downloads=globalThis.chrome?.downloads,folderTimeoutMs}={}){
  if(directory===undefined)directory=await imageData('get','directory');
  if(directory){
-  if(await directory.queryPermission({mode:'readwrite'})!=='granted')throw Error('Renove o acesso à pasta em “Permitir acesso” e baixe a imagem novamente.');
+  if(await folderPermission(directory,folderTimeoutMs)!=='granted')throw Error('Renove o acesso à pasta em “Permitir acesso” e baixe a imagem novamente.');
   const file=await directory.getFileHandle(filename,{create:true});const writer=await file.createWritable();
   try{await writer.write(blob);await writer.close();}catch(error){try{await writer.abort();}catch{}throw error;}
   return {destination:directory.name,message:`Imagem salva em ${directory.name}.`};

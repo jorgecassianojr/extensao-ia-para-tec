@@ -24,6 +24,16 @@ test('pasta escolhida persiste após recarregar e recebe o PNG editado',async({p
  const files=await page.evaluate(async()=>{const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle('Pasta-de-teste');const files=[];for await(const [name,handle] of dir.entries())files.push({name,size:(await handle.getFile()).size});return files;});
  expect(files).toHaveLength(1);expect(files[0].size).toBeGreaterThan(500);expect(files[0].name).toBe('resposta 01.png');
 });
+// Chrome 158: a pasta guardada antes da atualização nunca responde a nenhuma chamada.
+test('Permitir acesso com pasta que não responde mostra o aviso em vez de travar',async({page})=>{
+ await page.goto('/');await page.evaluate(()=>{window.showDirectoryPicker=async()=>{const handle=await (await navigator.storage.getDirectory()).getDirectoryHandle('Pasta-travada',{create:true});handle.queryPermission=handle.requestPermission=()=>new Promise(()=>{});return handle;};});
+ await page.getByRole('button',{name:'Escolher pasta',exact:true}).click();await expect(page.locator('#image-folder')).toContainText('Pasta-travada');
+ await page.getByRole('button',{name:'Permitir acesso',exact:true}).click();
+ await expect(page.locator('#image-status')).toContainText('não respondeu',{timeout:10000});await expect(page.locator('#image-status')).toHaveClass(/error/);
+ await page.locator('#image-status').evaluate(node=>{node.textContent='';});
+ await page.getByLabel('Texto de origem').fill('Salvar na pasta travada.');await page.locator('#download-edited').click();
+ await expect(page.locator('#image-status')).toContainText('não respondeu',{timeout:10000});await expect(page.locator('#download-edited')).toBeEnabled();
+});
 test('configurações ficam visíveis, largura persiste e zerar uma IA preserva a outra',async({page})=>{
  await page.goto('/');await expect(page.getByRole('heading',{name:'Configurações',exact:true})).toBeVisible();await expect(page.locator('#folder-access')).toBeVisible();await expect(page.locator('#folder-access')).toBeDisabled();
  await page.locator('#image-width').selectOption('1200');await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ia-tec')).preferences.imageWidth)).toBe(1200);

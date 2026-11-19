@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {imageSize,imageFilename} from '../src/images/geometry.js';
-import {saveImage} from '../src/images/save.js';
+import {saveImage,saveResponseImage,folderPermission} from '../src/images/save.js';
 import {captureOriginal} from '../src/images/original.js';
 
 test('erro assíncrono da página chega ao conversor e executa a restauração',async()=>{
@@ -28,6 +28,19 @@ test('nomes numerados por IA têm no mínimo dois dígitos e não incluem caminh
 test('pasta sem permissão não recebe arquivo e não troca silenciosamente para Downloads',async()=>{
  let writes=0,downloads=0;await assert.rejects(saveImage(new Blob(['png']),'test.png',{directory:{queryPermission:async()=> 'prompt',getFileHandle:async()=>writes++},downloads:{download:async()=>downloads++}}),/Renove/);
  assert.equal(writes,0);assert.equal(downloads,0);
+});
+// Chrome 158: a folder handle stored before the update never settles any call;
+// the same folder picked again answers at once.
+const stuckFolder=()=>({name:'Prints',queryPermission:()=>new Promise(()=>{}),getFileHandle:()=>new Promise(()=>{})});
+test('pasta que não responde vira erro com orientação em vez de travar',async()=>{
+ let downloads=0;
+ await assert.rejects(saveImage(new Blob(['png']),'test.png',{directory:stuckFolder(),downloads:{download:async()=>downloads++},folderTimeoutMs:20}),/não respondeu.*Escolher pasta/);
+ assert.equal(downloads,0);
+ await assert.rejects(folderPermission(stuckFolder(),20),/não respondeu/);
+ assert.equal(await folderPermission({queryPermission:async()=> 'granted'},20),'granted');
+});
+test('pasta que não responde libera a contagem para a próxima imagem',async()=>{
+ for(let i=0;i<2;i++)await assert.rejects(saveResponseImage(new Blob(['png']),'claude',{directory:stuckFolder(),folderTimeoutMs:20}),/não respondeu/);
 });
 test('gravação escolhida só é concluída após fechar o arquivo',async()=>{
  const calls=[];const blob=new Blob(['png']);const directory={name:'Estudos',queryPermission:async()=> 'granted',getFileHandle:async(name)=>{calls.push(name);return {createWritable:async()=>({write:async data=>{assert.equal(data,blob);calls.push('write');},close:async()=>calls.push('close')})};}};

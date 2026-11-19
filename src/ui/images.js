@@ -1,5 +1,5 @@
 import {imageData,markOriginalSaved} from '../images/database.js';
-import {saveResponseImage,resetImageSequences} from '../images/save.js';
+import {saveResponseImage,resetImageSequences,folderPermission} from '../images/save.js';
 import {renderEditorImage} from '../images/editor-image.js';
 export function setupImages({editor,getDraft,getPreferences,savePreferences}){
  const $=id=>document.getElementById(id);let original=null,directory=null,busy=false,refreshId=0;
@@ -22,12 +22,12 @@ export function setupImages({editor,getDraft,getPreferences,savePreferences}){
   const chosen=await window.showDirectoryPicker({id:'ia-tec-images',mode:'readwrite'});
   await imageData('put','directory',chosen);directory=chosen;describeFolder();say(`As próximas imagens serão salvas em ${chosen.name}.`);
  }catch(error){if(error.name!=='AbortError')say(error.message,true);}};
- $('folder-access').onclick=async()=>{try{if(directory&&await directory.requestPermission({mode:'readwrite'})==='granted')say('Acesso à pasta autorizado. Você já pode baixar a imagem.');else say('Acesso não autorizado. Escolha outra pasta ou use Downloads.',true);}catch(error){say(error.message,true);}};
+ $('folder-access').onclick=async()=>{try{if(directory&&(await folderPermission(directory)==='granted'||await directory.requestPermission({mode:'readwrite'})==='granted'))say('Acesso à pasta autorizado. Você já pode baixar a imagem.');else say('Acesso não autorizado. Escolha outra pasta ou use Downloads.',true);}catch(error){say(error.message,true);}};
  $('folder-default').onclick=async()=>{try{await imageData('delete','directory');directory=null;describeFolder();say('As próximas imagens usarão Downloads / IA para TEC.');}catch(error){say(error.message,true);}};
  async function download(kind){if(busy)return;busy=true;$('download-edited').disabled=true;$('download-original').disabled=true;const provider=getDraft().provider,operationCaptureId=getDraft().captureId,operationOriginal=original;
   const report=(text,error=false)=>{if(getDraft().captureId===operationCaptureId)say(text,error);};
   try{
-   if(directory&&await directory.queryPermission({mode:'readwrite'})!=='granted'&&await directory.requestPermission({mode:'readwrite'})!=='granted')throw Error('Acesso à pasta não autorizado. Escolha outra pasta ou use Downloads.');
+   if(directory&&await folderPermission(directory)!=='granted'&&await directory.requestPermission({mode:'readwrite'})!=='granted')throw Error('Acesso à pasta não autorizado. Escolha outra pasta ou use Downloads.');
    report(kind==='original'?'Salvando a imagem original…':'Gerando a imagem do resultado editado…');
    const record=kind==='original'?operationOriginal:await renderEditorImage(editor.root,$('editor-shell').dataset.theme,Number($('image-width').value));
    if(!record?.blob)throw Error('Capture uma resposta pelo ícone da extensão para obter sua imagem original.');
