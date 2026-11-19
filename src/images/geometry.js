@@ -6,6 +6,6 @@ export function imageSize(width,height,ratio=1) {
 }
 export function imageFilename(provider,sequence) {
  if(!Number.isSafeInteger(sequence)||sequence<1)throw Error('Número de imagem inválido.');
- const source=provider==='claude'?' claude':provider==='chatgpt'?' gpt':'';
+ const source=provider==='claude'?' claude':provider==='chatgpt'?' gpt':provider==='gemini'?' gemini':'';
  return `resposta${source} ${String(sequence).padStart(2,'0')}.png`;
 }

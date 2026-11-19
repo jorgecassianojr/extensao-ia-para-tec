@@ -5,7 +5,7 @@ export function setupImages({editor,getDraft,getPreferences,savePreferences}){
  const $=id=>document.getElementById(id);let original=null,directory=null,busy=false,refreshId=0;
  const say=(text,error=false)=>{$('image-status').textContent=text;$('image-status').classList.toggle('error',error);};
  const describeFolder=()=>{$('image-folder').textContent=directory?`Pasta: ${directory.name}`:'Pasta: Downloads / IA para TEC';$('folder-access').disabled=!directory;$('folder-default').disabled=!directory;};
- async function refreshSequences(){const values=await Promise.all(['claude','chatgpt'].map(p=>imageData('get',`image-sequence-${p}`)));$('image-sequences').textContent=`Próximas: Claude ${String((values[0]||0)+1).padStart(2,'0')} · GPT ${String((values[1]||0)+1).padStart(2,'0')}`;}
+ async function refreshSequences(){const names={claude:'Claude',chatgpt:'GPT',gemini:'Gemini'},values=await Promise.all(Object.keys(names).map(p=>imageData('get',`image-sequence-${p}`)));$('image-sequences').textContent='Próximas: '+Object.values(names).map((name,i)=>`${name} ${String((values[i]||0)+1).padStart(2,'0')}`).join(' · ');}
  async function refresh(){
   const version=++refreshId;const [folder,record]=await Promise.all([imageData('get','directory'),imageData('get','original')]);if(version!==refreshId)return;
   directory=folder;describeFolder();$('auto-image').checked=getPreferences().autoImage!==false;$('image-width').value=String(getPreferences().imageWidth||900);original=record?.captureId===getDraft().captureId?record:null;

@@ -1,6 +1,6 @@
 # Extensão IA → Tec Concursos
 
-Extensão local do Chrome para capturar a última resposta do Claude ou ChatGPT, editar em duas colunas e copiar com formatação para suas anotações.
+Extensão local do Chrome para capturar a última resposta do Claude, ChatGPT ou Gemini, editar em duas colunas e copiar com formatação para suas anotações.
 
 ## Instalar no Chrome
 
@@ -14,9 +14,9 @@ Esta é uma instalação local, sem publicação na Chrome Web Store. Chrome 120
 
 ## Usar
 
-Abra a conversa desejada no Claude ou ChatGPT, espere a resposta terminar e clique no ícone. A extensão captura a última resposta da aba ativa e abre o conversor. Se ele já estiver aberto, reutiliza a mesma aba e substitui origem e resultado, inclusive edições anteriores, **sem confirmação**.
+Abra a conversa desejada no Claude, ChatGPT ou Gemini, espere a resposta terminar e clique no ícone. A extensão captura a última resposta da aba ativa e abre o conversor. Se ele já estiver aberto, reutiliza a mesma aba e substitui origem e resultado, inclusive edições anteriores, **sem confirmação**.
 
-Se o clique acontecer fora de uma conversa, a extensão usa a conversa acessada mais recentemente entre as abas já abertas de Claude e ChatGPT. Páginas iniciais e abas de nova conversa não são tratadas como respostas. Sem nenhuma conversa aberta, o conversor fica vazio, substituindo o rascunho anterior; não busca o histórico da conta.
+Se o clique acontecer fora de uma conversa, a extensão usa a conversa acessada mais recentemente entre as abas já abertas de Claude, ChatGPT e Gemini. Páginas iniciais e abas de nova conversa não são tratadas como respostas. Sem nenhuma conversa aberta, o conversor fica vazio, substituindo o rascunho anterior; não busca o histórico da conta.
 
 À esquerda, visualize o texto recebido ou use Texto de entrada para colar/editar Markdown, HTML ou texto. À direita, edite visualmente com a barra de ferramentas. Clique em **Copiar tudo formatado** ou selecione um trecho na direita e use **Copiar seleção**. Cole com Ctrl+V no editor de anotações do TEC; o comando de colar sem formatação remove os estilos.
 
@@ -28,9 +28,9 @@ Alterações manuais na origem após edição à direita exigem Gerar novamente 
 
 ## Imagens e pasta de destino
 
-O grupo **Configurações** fica sempre aberto. Reúne os botões de download, pasta, permissão de acesso, largura do PNG editado e numeração. A largura escolhida é salva. **Zerar contagem** permite reiniciar Claude, GPT ou ambos, preservando os arquivos: números já existentes na pasta escolhida são pulados. O botão Permitir acesso fica desabilitado enquanto não houver pasta personalizada.
+O grupo **Configurações** fica sempre aberto. Reúne os botões de download, pasta, permissão de acesso, largura do PNG editado e numeração. A largura escolhida é salva. **Zerar contagem** permite reiniciar Claude, GPT, Gemini ou todos, preservando os arquivos: números já existentes na pasta escolhida são pulados. O botão Permitir acesso fica desabilitado enquanto não houver pasta personalizada.
 
-As imagens usam numeração independente por IA: `resposta claude 01.png`, `resposta claude 02.png` e `resposta gpt 01.png`, `resposta gpt 02.png`. Cada salvamento original ou editado avança a sequência da fonte, inclusive ao baixar novamente a mesma imagem. Os contadores ficam salvos localmente e continuam após reiniciar o Chrome; imagens antigas não são renomeadas. Conteúdo colado manualmente sem uma IA identificada usa `resposta 01.png` em uma sequência separada.
+As imagens usam numeração independente por IA: `resposta claude 01.png`, `resposta claude 02.png` e `resposta gpt 01.png`, `resposta gpt 02.png` e `resposta gemini 01.png`. Cada salvamento original ou editado avança a sequência da fonte, inclusive ao baixar novamente a mesma imagem. Os contadores ficam salvos localmente e continuam após reiniciar o Chrome; imagens antigas não são renomeadas. Conteúdo colado manualmente sem uma IA identificada usa `resposta 01.png` em uma sequência separada.
 
 Ao clicar no ícone com uma conversa ativa, a extensão extrai o texto e, por padrão, captura a aparência original da última resposta em um PNG corrido na resolução nativa do navegador, sem ampliar a resposta. A captura mantém as quebras de linha e percorre as duas direções quando necessário. A página rola durante alguns segundos; mantenha a aba ativa, sem rolar ou redimensionar. Ao terminar, ela volta à posição anterior e o conversor abre ou é reutilizado. Cliques repetidos durante a mesma captura são ignorados.
 
@@ -41,7 +41,7 @@ Ao clicar no ícone com uma conversa ativa, a extensão extrai o texto e, por pa
 - **A pasta parou de responder** (aconteceu depois de atualizar o Chrome para a versão 158): a extensão desiste em até 5 s e avisa “A pasta escolhida não respondeu…”. Clique em **Escolher pasta** e selecione a mesma pasta de novo; se o Chrome oferecer, marque “Permitir em todas as visitas”. Causa, correção e diagnóstico estão em [docs/image-export.md](docs/image-export.md#correção-pasta-que-parou-de-responder-depois-de-atualizar-o-chrome--19112026).
 - Desmarque **Baixar PNG original ao capturar a resposta** se quiser apenas converter texto. Essa preferência é salva.
 
-A captura original costura screenshots da área da resposta, sem recriar o conteúdo em HTML. Elementos fixos de interface externos à resposta são ocultados temporariamente para não cobrir o texto. Tabelas mais largas que a coluna são capturadas inteiras, estendendo a imagem à direita. Layout modificado durante a captura ou sobreposição impedem o PNG e geram aviso; a conversão de texto continua. Os detalhes técnicos e as limitações verificadas estão em [docs/image-export.md](docs/image-export.md).
+A captura original costura screenshots da área da resposta, sem recriar o conteúdo em HTML. Elementos fixos de interface externos à resposta são ocultados temporariamente para não cobrir o texto. Tabelas mais largas que a coluna são capturadas inteiras, estendendo a imagem à direita. No Gemini, a área da resposta ocupa a largura toda da página; o PNG recorta só a coluna do texto, e tabelas que o Gemini alarga além da coluna entram inteiras. Layout modificado durante a captura ou sobreposição impedem o PNG e geram aviso; a conversão de texto continua. Os detalhes técnicos e as limitações verificadas estão em [docs/image-export.md](docs/image-export.md).
 
 Para receber esta atualização, recarregue a extensão em chrome://extensions e atualize a aba do conversor com F5. A nova permissão **downloads** permite salvar os PNGs.
 
@@ -49,7 +49,7 @@ Para receber esta atualização, recarregue a extensão em chrome://extensions e
 
 Rascunho e preferências são guardados no armazenamento local do perfil do Chrome. O último PNG original e a autorização da pasta escolhida ficam em IndexedDB no mesmo perfil; não há histórico de imagens dentro da extensão. Não há servidor, telemetria, conta ou sincronização. A extensão não salva anotações no TEC. Remover a extensão pode apagar seu rascunho; ele não é um backup.
 
-Permissões: activeTab (acesso temporário à aba do clique), scripting (extração do conteúdo renderizado), storage (rascunho) clipboardWrite (cópia formatada) e downloads (salvar PNGs). A permissão de acesso a todos os sites é usada pela API de screenshot do Chrome para capturar uma aba de IA encontrada a partir de outra aba. Foi autorizada pelo usuário; a seleção e a extração de conteúdo continuam restritas a Claude e ChatGPT. Os arquivos de bibliotecas e fontes são locais; avisos de licença acompanham a distribuição.
+Permissões: activeTab (acesso temporário à aba do clique), scripting (extração do conteúdo renderizado), storage (rascunho) clipboardWrite (cópia formatada) e downloads (salvar PNGs). A permissão de acesso a todos os sites é usada pela API de screenshot do Chrome para capturar uma aba de IA encontrada a partir de outra aba. Foi autorizada pelo usuário; a seleção e a extração de conteúdo continuam restritas a Claude, ChatGPT e Gemini. Os arquivos de bibliotecas e fontes são locais; avisos de licença acompanham a distribuição.
 
 ## Limites conhecidos
 

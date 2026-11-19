@@ -33122,12 +33122,13 @@ Please report this to https://github.com/markedjs/marked.`, e) {
   }
   function imageFilename(provider, sequence) {
     if (!Number.isSafeInteger(sequence) || sequence < 1) throw Error("N\xFAmero de imagem inv\xE1lido.");
-    const source = provider === "claude" ? " claude" : provider === "chatgpt" ? " gpt" : "";
+    const source = provider === "claude" ? " claude" : provider === "chatgpt" ? " gpt" : provider === "gemini" ? " gemini" : "";
     return `resposta${source} ${String(sequence).padStart(2, "0")}.png`;
   }
 
   // src/images/save.js
   var FOLDER_TIMEOUT_MS = 5e3;
+  var PROVIDERS = ["claude", "chatgpt", "gemini"];
   function folderPermission(directory, ms = FOLDER_TIMEOUT_MS) {
     let timer;
     const late = new Promise((_2, reject) => {
@@ -33136,12 +33137,12 @@ Please report this to https://github.com/markedjs/marked.`, e) {
     return Promise.race([directory.queryPermission({ mode: "readwrite" }), late]).finally(() => clearTimeout(timer));
   }
   async function resetImageSequences(provider = "all") {
-    const sources = provider === "all" ? ["claude", "chatgpt"] : [provider];
-    if (sources.some((source) => !["claude", "chatgpt"].includes(source))) throw Error("Selecione a contagem do Claude ou GPT.");
+    const sources = provider === "all" ? PROVIDERS : [provider];
+    if (sources.some((source) => !PROVIDERS.includes(source))) throw Error("Selecione a contagem do Claude, GPT ou Gemini.");
     for (const source of sources) await navigator.locks.request(`ia-tec-image-sequence-${source}`, () => imageData("put", `image-sequence-${source}`, 0));
   }
   async function saveResponseImage(blob, provider, options2 = {}) {
-    const source = ["claude", "chatgpt"].includes(provider) ? provider : "manual";
+    const source = PROVIDERS.includes(provider) ? provider : "manual";
     return navigator.locks.request(`ia-tec-image-sequence-${source}`, async () => {
       const directory = options2.directory === void 0 ? await imageData("get", "directory") : options2.directory;
       if (directory && await folderPermission(directory, options2.folderTimeoutMs) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
@@ -34072,8 +34073,8 @@ Please report this to https://github.com/markedjs/marked.`, e) {
       $3("folder-default").disabled = !directory;
     };
     async function refreshSequences() {
-      const values = await Promise.all(["claude", "chatgpt"].map((p) => imageData("get", `image-sequence-${p}`)));
-      $3("image-sequences").textContent = `Pr\xF3ximas: Claude ${String((values[0] || 0) + 1).padStart(2, "0")} \xB7 GPT ${String((values[1] || 0) + 1).padStart(2, "0")}`;
+      const names = { claude: "Claude", chatgpt: "GPT", gemini: "Gemini" }, values = await Promise.all(Object.keys(names).map((p) => imageData("get", `image-sequence-${p}`)));
+      $3("image-sequences").textContent = "Pr\xF3ximas: " + Object.values(names).map((name, i) => `${name} ${String((values[i] || 0) + 1).padStart(2, "0")}`).join(" \xB7 ");
     }
     async function refresh() {
       const version = ++refreshId;
@@ -34316,7 +34317,7 @@ Please report this to https://github.com/markedjs/marked.`, e) {
       applyDraft(r.state.draft);
       if (r.state.notice) notice(r.state.notice, true);
     }
-    $2("provider").textContent = draft.provider === "claude" ? "Claude" : draft.provider === "chatgpt" ? "ChatGPT" : "Entrada manual";
+    $2("provider").textContent = draft.provider === "claude" ? "Claude" : draft.provider === "chatgpt" ? "ChatGPT" : draft.provider === "gemini" ? "Gemini" : "Entrada manual";
     $2("origin-label").textContent = draft.provider ? `Resposta do ${$2("provider").textContent} \u2022 Uma nova captura substitui este conte\xFAdo.` : "Cole uma resposta ou capture pelo \xEDcone da extens\xE3o.";
   }
   function convertSource(force = false) {

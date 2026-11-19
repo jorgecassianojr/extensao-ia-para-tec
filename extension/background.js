@@ -7,7 +7,7 @@ import {resolveSourceTab} from '../src/capture/source-tab.js';
 const repo=createRepository({get:async()=>(await chrome.storage.local.get('workspace')).workspace,set:async workspace=>chrome.storage.local.set({workspace})});
 const ensureTab=createTabManager(chrome,chrome.runtime.getURL('index.html'));
 let sequence=Date.now()*1000,capturing=false;
-const reasons={unsupported:'Abra uma conversa no Claude ou ChatGPT e clique no ícone para capturar.',streaming:'A resposta ainda está sendo gerada. Aguarde terminar e clique novamente.',empty:'Não foi encontrada uma resposta com texto. Você pode colar manualmente.', 'unknown-layout':'Não reconheci a resposta nesta página. Você pode copiar e colar manualmente.',failed:'Não foi possível capturar. Recarregue a conversa e tente novamente.'};
+const reasons={unsupported:'Abra uma conversa no Claude, ChatGPT ou Gemini e clique no ícone para capturar.',streaming:'A resposta ainda está sendo gerada. Aguarde terminar e clique novamente.',empty:'Não foi encontrada uma resposta com texto. Você pode colar manualmente.', 'unknown-layout':'Não reconheci a resposta nesta página. Você pode copiar e colar manualmente.',failed:'Não foi possível capturar. Recarregue a conversa e tente novamente.'};
 async function notify(){try{await chrome.runtime.sendMessage({type:'STATE_CHANGED'});}catch{}}
 export async function handleAction(tab){
  if(capturing)return;
@@ -15,7 +15,7 @@ export async function handleAction(tab){
  const order=++sequence;
  try {
   tab=await resolveSourceTab(chrome,tab);
-  if(!tab){await repo.empty('Nenhuma conversa do Claude ou ChatGPT está aberta. Abra uma conversa ou cole uma resposta.');await imageData('delete','original');await ensureTab();await notify();return;}
+  if(!tab){await repo.empty('Nenhuma conversa do Claude, ChatGPT ou Gemini está aberta. Abra uma conversa ou cole uma resposta.');await imageData('delete','original');await ensureTab();await notify();return;}
   const sourceId=tab.id,sourceUrl=tab.url;
   const results=await chrome.scripting.executeScript({target:{tabId:sourceId},files:['capture.js']});
   const result=results[0]?.result;

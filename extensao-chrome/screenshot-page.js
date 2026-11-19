@@ -64,9 +64,39 @@ var IATecScreenshot = (() => {
     return { ok: true, blocks, root: latest, provider: "chatgpt" };
   }
 
+  // src/capture/gemini.js
+  function locateGemini(document2) {
+    const latest = Array.from(document2.querySelectorAll("model-response")).filter(visible).at(-1);
+    const busy = latest?.querySelector('.markdown[aria-busy="true"],.model-response-label-announcer[aria-busy="true"]');
+    if (stopping(document2) || busy || Array.from(document2.querySelectorAll("button.send-button.stop")).some(visible)) return { ok: false, reason: "streaming" };
+    if (!latest) return { ok: false, reason: "unknown-layout" };
+    const blocks = Array.from(latest.querySelectorAll("message-content .markdown")).filter(visible);
+    if (!blocks.length) return { ok: false, reason: "unknown-layout" };
+    const parts = blocks.flatMap(columnParts);
+    return { ok: true, blocks, root: latest, provider: "gemini", parts: parts.length ? parts : blocks, unclip: true };
+  }
+  function columnParts(block) {
+    const width = block.getBoundingClientRect().width, parts = [], style = (node) => node.ownerDocument.defaultView.getComputedStyle(node);
+    const wrapper = (node) => (node.tagName === "DIV" || node.tagName.includes("-")) && node.children.length && !Array.from(node.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim());
+    const painted = (style2) => style2.backgroundColor !== "rgba(0, 0, 0, 0)" || parseFloat(style2.borderTopWidth) || parseFloat(style2.borderLeftWidth);
+    (function walk(node) {
+      for (const child of node.children) {
+        if (style(child).display === "contents") {
+          walk(child);
+          continue;
+        }
+        const box = child.getBoundingClientRect();
+        if (!box.width || !box.height) continue;
+        if (box.width >= width - 1 && wrapper(child) && !painted(style(child))) walk(child);
+        else parts.push(child);
+      }
+    })(block);
+    return parts;
+  }
+
   // src/images/page-capture.js
   async function prepareOriginal() {
-    const found = location.hostname === "claude.ai" ? locateClaude(document) : location.hostname === "chatgpt.com" ? locateChatGPT(document) : { ok: false };
+    const found = location.hostname === "claude.ai" ? locateClaude(document) : location.hostname === "chatgpt.com" ? locateChatGPT(document) : location.hostname === "gemini.google.com" ? locateGemini(document) : { ok: false };
     if (!found.ok) throw Error("A resposta mudou ou ainda est\xE1 sendo gerada.");
     globalThis.__iaTecShot?.cleanup();
     const { root, blocks } = found, changes = [], scrolls = [], selection = getSelection(), ranges = [];
@@ -142,7 +172,7 @@ var IATecScreenshot = (() => {
       delete globalThis.__iaTecShot;
     }
     timer = setTimeout(cleanup, 12e4);
-    const parts = [...blocks];
+    const parts = [...found.parts || blocks];
     function bounds() {
       const rects = parts.map((b) => b.getBoundingClientRect());
       const left = Math.min(...rects.map((r) => r.left)), top = Math.min(...rects.map((r) => r.top));
@@ -179,6 +209,9 @@ var IATecScreenshot = (() => {
           set(el, "overflow", "visible");
           set(el, "contain", "none");
           parts.push(...el.children);
+          if (found.unclip) {
+            for (let up = el.parentElement; up && up !== root; up = up.parentElement) if (getComputedStyle(up).overflowX !== "visible") set(up, "overflow", "visible");
+          }
         }
       }
       await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 1800))]);

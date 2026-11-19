@@ -3,7 +3,7 @@
   "minimum_chrome_version": "120",
   "name": "Extensão IA → Tec Concursos",
   "version": "0.1.0",
-  "description": "Capture respostas do Claude e ChatGPT, edite e copie com formatação para suas anotações.",
+  "description": "Capture respostas do Claude, ChatGPT e Gemini, edite e copie com formatação para suas anotações.",
   "permissions": [
     "activeTab",
     "scripting",

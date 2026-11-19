@@ -1,9 +1,10 @@
 import {locateClaude} from '../capture/claude.js';
 import {locateChatGPT} from '../capture/chatgpt.js';
+import {locateGemini} from '../capture/gemini.js';
 
 // Runs in Chrome's isolated world, on the original page. No rerendering of the answer.
 export async function prepareOriginal(){
- const found=location.hostname==='claude.ai'?locateClaude(document):location.hostname==='chatgpt.com'?locateChatGPT(document):{ok:false};
+ const found=location.hostname==='claude.ai'?locateClaude(document):location.hostname==='chatgpt.com'?locateChatGPT(document):location.hostname==='gemini.google.com'?locateGemini(document):{ok:false};
  if(!found.ok)throw Error('A resposta mudou ou ainda está sendo gerada.');
  globalThis.__iaTecShot?.cleanup();
  const {root,blocks}=found,changes=[],scrolls=[],selection=getSelection(),ranges=[];
@@ -50,8 +51,9 @@ export async function prepareOriginal(){
   document.removeEventListener('wheel',cancel,true);document.removeEventListener('touchmove',cancel,true);document.removeEventListener('keydown',key,true);removeEventListener('scroll',mute,true);delete globalThis.__iaTecShot;
  }
  timer=setTimeout(cleanup,120000);
- // Answer blocks plus content unclipped from horizontal scrollers inside them.
- const parts=[...blocks];
+ // Answer blocks (or the provider's narrower content frame inside them) plus
+ // content unclipped from horizontal scrollers inside them.
+ const parts=[...(found.parts||blocks)];
  function bounds(){const rects=parts.map(b=>b.getBoundingClientRect());const left=Math.min(...rects.map(r=>r.left)),top=Math.min(...rects.map(r=>r.top));return {left,top,width:Math.max(...rects.map(r=>r.right))-left,height:Math.max(...rects.map(r=>r.bottom))-top};}
  const viewport={width:innerWidth,height:innerHeight};let initial;
  // A hidden tab may stop animation frames. Always wake up to report cancellation.
@@ -65,7 +67,9 @@ export async function prepareOriginal(){
   // table is wider than the column, let it extend to the right instead of failing;
   // the text keeps its line breaks and the image becomes wider.
   for(const block of blocks)for(const el of block.querySelectorAll('*')){
-   if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3&&/auto|scroll/.test(getComputedStyle(el).overflowX)){set(el,'overflow','visible');set(el,'contain','none');parts.push(...el.children);}
+   if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3&&/auto|scroll/.test(getComputedStyle(el).overflowX)){set(el,'overflow','visible');set(el,'contain','none');parts.push(...el.children);
+    // Gemini wraps that scroller in a block with overflow-x: hidden, which would clip it again.
+    if(found.unclip)for(let up=el.parentElement;up&&up!==root;up=up.parentElement)if(getComputedStyle(up).overflowX!=='visible')set(up,'overflow','visible');}
   }
   await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1800))]);await settle();initial=bounds();
   // Reserve scroll room so the last tile can clear the site's composer.

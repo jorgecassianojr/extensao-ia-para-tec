@@ -67,3 +67,29 @@ test('PNG original das duas IAs costura pixels de toda a resposta e restaura a p
   }
  }finally{await context.close();fs.rmSync(extensionPath,{recursive:true,force:true});}
 });
+// Gemini: .markdown spans the whole chat width; the answer is a centered column.
+function geminiFixture(count=24){const bands=Array.from({length:count},(_,i)=>`<div style="position:relative;height:100px;background:rgb(${20+i*7},${50+i*3},${90+i*4})">Faixa ${i+1}<span style="position:absolute;right:0;top:0;width:40px;height:100px;background:rgb(255,211,0)"></span></div>`).join('');
+ return `<!doctype html><style>*{box-sizing:border-box}body{margin:0;background:#242525;color:white;font:18px Arial}#scroll{position:absolute;top:50px;bottom:0;left:180px;right:0;overflow-y:scroll;display:flex;flex-direction:column}.markdown>div{max-width:600px;margin:0 auto}.header{position:fixed;top:0;height:60px;width:100%;background:red;z-index:3}.composer{position:fixed;bottom:0;height:140px;left:180px;right:0;background:blue;z-index:3}</style><div class="header">Não deve aparecer</div><div id="scroll"><user-query style="display:block;height:200px;flex-shrink:0">Pergunta do usuário</user-query><model-response style="display:block;flex-shrink:0"><message-content style="display:block"><div class="markdown" aria-busy="false">${bands}</div></message-content><div style="height:50px;background:red">Ações</div></model-response></div><div class="composer">Não deve aparecer</div>`;
+}
+test('PNG original do Gemini recorta a coluna da resposta e usa a numeração própria',async()=>{
+ test.setTimeout(90000);test.skip(!fs.existsSync(executablePath));
+ const extensionPath=fs.mkdtempSync(path.join(os.tmpdir(),'ia-tec-gemini-test-'));fs.cpSync(path.resolve('extensao-chrome'),extensionPath,{recursive:true});
+ fs.appendFileSync(path.join(extensionPath,'background.js'),'\nglobalThis.__testAction=handleAction;');
+ const context=await chromium.launchPersistentContext('',{executablePath,headless:true,viewport:{width:1100,height:800},deviceScaleFactor:1.25,args:[`--disable-extensions-except=${extensionPath}`,`--load-extension=${extensionPath}`]});
+ try{
+  const worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker'),id=new URL(worker.url()).host;
+  const converter=await context.newPage();await converter.goto(`chrome-extension://${id}/index.html`);
+  await converter.evaluate(async()=>{const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle('Imagens-gemini',{create:true});const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('ia-tec-images',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});await new Promise((resolve,reject)=>{const t=db.transaction('items','readwrite');t.objectStore('items').put(dir,'directory');t.oncomplete=resolve;t.onerror=()=>reject(t.error);});});
+  const url='https://gemini.google.com/app/5ec93419db3b8af5',source=await context.newPage();
+  await context.route(url,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:geminiFixture()}));
+  await source.goto(url);await source.bringToFront();
+  await worker.evaluate(async url=>{const tab=(await chrome.tabs.query({})).find(t=>t.url===url);await globalThis.__testAction(tab);},url);
+  await expect(converter.locator('#image-status')).toContainText('Imagem salva em Imagens-gemini');
+  await expect(converter.locator('#provider')).toHaveText('Gemini');await expect(converter.locator('.jodit-wysiwyg')).toContainText('Faixa 24');
+  const data=await converter.evaluate(async()=>{const db=await new Promise(resolve=>{const r=indexedDB.open('ia-tec-images',1);r.onsuccess=()=>resolve(r.result);});const record=await new Promise(resolve=>{const r=db.transaction('items').objectStore('items').get('original');r.onsuccess=()=>resolve(r.result);});if(!record.blob)throw Error(record.message);const image=await createImageBitmap(record.blob);const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const ctx=c.getContext('2d');ctx.drawImage(image,0,0);const colors=[],edges=[];for(let i=0;i<24;i++){colors.push([...ctx.getImageData(300,Math.round((i*100+50)*record.scale),1,1).data]);edges.push([...ctx.getImageData(image.width-20,Math.round((i*100+50)*record.scale),1,1).data]);}return {width:image.width,height:image.height,colors,edges};});
+  // Full-width margins would make the image wider and put the page background at the right edge.
+  expect(data.width).toBe(750);expect(data.height).toBe(3000);for(let i=0;i<24;i++){expect(data.colors[i]).toEqual([20+i*7,50+i*3,90+i*4,255]);expect(data.edges[i]).toEqual([255,211,0,255]);}
+  expect(await converter.evaluate(async()=>{const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle('Imagens-gemini');return Array.fromAsync(dir.keys());})).toEqual(['resposta gemini 01.png']);
+  expect(await source.locator('.header').evaluate(n=>n.style.visibility)).toBe('');expect(await source.locator('#scroll').evaluate(n=>n.scrollLeft)).toBe(0);
+ }finally{await context.close();fs.rmSync(extensionPath,{recursive:true,force:true});}
+});

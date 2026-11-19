@@ -73,3 +73,59 @@ test('etiqueta de citação truncada com reticências no Claude não impede a ca
  try{expect(result.ok,result.error).toBe(true);expect(result.value.width).toBe(600);}
  finally{await page.evaluate(()=>globalThis.__iaTecShot?.cleanup());}
 });
+
+// Gemini stretches the answer (.markdown) and its table wrappers to the whole chat
+// width and centers a narrower text column with margins/padding (observed on
+// gemini.google.com, 19/11/2026: markdown 1608 px, text column 708 px).
+const gemini=tableWidth=>`<!doctype html><style>
+ *{box-sizing:border-box}body{margin:0;background:#1b1c1d;color:white}#scroll{position:absolute;left:300px;top:52px;right:0;bottom:0;overflow-y:scroll;display:flex;flex-direction:column}
+ .markdown>p{max-width:500px;margin:0 auto;height:300px}.table-block{overflow-x:hidden}.table-content,.table-footer{padding:0 calc((100% - 500px)/2)}.table-content{overflow-x:auto}
+ table{border-collapse:collapse;width:${tableWidth}px}td{height:40px;background:rgb(255,211,0)}#composer{position:fixed;left:300px;right:0;bottom:0;height:120px;background:#333}
+ </style><div id="scroll"><user-query style="display:block;height:200px;flex-shrink:0">Pergunta</user-query><model-response style="display:block"><message-content style="display:block"><div class="markdown" aria-busy="false">
+ <p>Texto</p><div class="horizontal-scroll-wrapper"><table-block style="display:block"><div class="table-block"><div class="table-content"><table><tr><td>a</td><td>b</td><td id="last">c</td></tr></table></div><div class="table-footer"><button aria-label="Mais opções">⋮</button></div></div></table-block></div><p>Fim</p>
+ </div></message-content><sources-list style="display:block;height:80px">Fontes</sources-list></model-response></div><div id="composer">Pergunte ao Gemini</div>`;
+async function tiles(page,result){
+ let y=0,count=0;while(y<result.value.height-.1){let x=0,row=Infinity;while(x<result.value.width-.1){
+  const tile=await page.evaluate(async({x,y})=>globalThis.__iaTecShot.step({x,y}),{x,y});
+  expect(tile.width).toBeGreaterThan(0);expect(tile.height).toBeGreaterThan(0);
+  x+=tile.width;row=Math.min(row,tile.height);expect(++count).toBeLessThan(100);
+ }y+=row;}
+}
+
+test('Gemini: o PNG recorta a coluna do texto, sem as margens da largura total',async({page})=>{
+ await page.setViewportSize({width:1080,height:900});
+ await page.route('https://gemini.google.com/app/coluna',r=>r.fulfill({contentType:'text/html',body:gemini(500)}));
+ await page.goto('https://gemini.google.com/app/coluna');
+ expect(await page.locator('.markdown').evaluate(n=>n.getBoundingClientRect().width)).toBeGreaterThan(700);
+ const result=await page.evaluate(script());expect(result.ok,result.error).toBe(true);
+ try{expect(result.value.width).toBe(500);await tiles(page,result);}
+ finally{await page.evaluate(()=>globalThis.__iaTecShot?.cleanup());}
+});
+
+test('Gemini: tabela mais larga que a coluna sai inteira, sem o recorte do bloco da tabela',async({page})=>{
+ await page.setViewportSize({width:1080,height:900});
+ await page.route('https://gemini.google.com/app/larga',r=>r.fulfill({contentType:'text/html',body:gemini(900)}));
+ await page.goto('https://gemini.google.com/app/larga');
+ expect(await page.locator('.table-content').evaluate(n=>n.scrollWidth>n.clientWidth)).toBe(true);
+ const result=await page.evaluate(script());expect(result.ok,result.error).toBe(true);
+ try{
+  expect(result.value.width).toBe(900);
+  // Bring the last column into view and hit-test it: a clipping ancestor would hide it.
+  const offset=await page.evaluate(()=>{const first=document.querySelector('.markdown>p').getBoundingClientRect(),last=document.querySelector('#last').getBoundingClientRect();return {x:last.left-first.left,y:last.top-first.top};});
+  await page.evaluate(async offset=>globalThis.__iaTecShot.step(offset),offset);
+  expect(await page.evaluate(()=>{const r=document.querySelector('#last').getBoundingClientRect();return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.id;})).toBe('last');
+  await tiles(page,result);
+ }finally{await page.evaluate(()=>globalThis.__iaTecShot?.cleanup());}
+ expect(await page.locator('.table-block').evaluate(n=>getComputedStyle(n).overflowX)).toBe('hidden');
+});
+
+test('Gemini: invólucro display:contents entra no recorte e bloco vazio não volta à largura total',async({page})=>{
+ await page.setViewportSize({width:1080,height:900});
+ const body=gemini(500).replace('<p>Fim</p>','<response-element style="display:contents"><p id="inside" style="max-width:500px;margin:0 auto">Dentro</p></response-element>').replace('</message-content>','</message-content><message-content style="display:block"><div class="markdown" aria-busy="false"></div></message-content>');
+ await page.route('https://gemini.google.com/app/invólucro',r=>r.fulfill({contentType:'text/html',body}));
+ await page.goto('https://gemini.google.com/app/invólucro');
+ const expected=await page.evaluate(()=>{const first=document.querySelector('.markdown>p').getBoundingClientRect(),inside=document.querySelector('#inside').getBoundingClientRect();return inside.bottom-first.top;});
+ const result=await page.evaluate(script());expect(result.ok,result.error).toBe(true);
+ try{expect(result.value.width).toBe(500);expect(Math.abs(result.value.height-expected)).toBeLessThan(1);}
+ finally{await page.evaluate(()=>globalThis.__iaTecShot?.cleanup());}
+});

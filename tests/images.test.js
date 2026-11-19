@@ -21,6 +21,7 @@ test('PNG mantém toda a altura e reduz resolução quando excede limites',()=>{
 test('nomes numerados por IA têm no mínimo dois dígitos e não incluem caminhos',()=>{
  assert.equal(imageFilename('claude',1),'resposta claude 01.png');
  assert.equal(imageFilename('chatgpt',2),'resposta gpt 02.png');
+ assert.equal(imageFilename('gemini',3),'resposta gemini 03.png');
  assert.equal(imageFilename('claude',100),'resposta claude 100.png');
  assert.equal(imageFilename('../private',1),'resposta 01.png');
  assert.throws(()=>imageFilename('claude',0));

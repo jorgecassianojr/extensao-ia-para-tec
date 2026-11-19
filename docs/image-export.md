@@ -119,3 +119,28 @@ Diagnóstico, se voltar a acontecer: em chrome://extensions, abra o link “serv
 ```
 
 Resultado saudável: A `granted` (ou `prompt`, que se resolve com **Permitir acesso**) e B `NotFoundError`. “sem resposta em 5 s” em A ou B indica o handle inválido: reescolha a pasta. Se continuar travando mesmo com uma pasta escolhida de novo, o Chrome quebrou o acesso a pastas para extensões; o caminho é gravar por `chrome.downloads`, que já existe em `saveImage` quando não há pasta escolhida.
+
+## Gemini — 19/11/2026
+
+Pedido: exportar do Gemini (gemini.google.com) da mesma forma que do Claude e do ChatGPT: texto para o conversor e PNG original salvo automaticamente.
+
+Estrutura observada numa conversa real (Chrome 158, janela de 1920 px, tema escuro):
+
+- Cada turno da IA é um `<model-response>`. O texto da resposta fica em `message-content .markdown`, com `aria-busy="true"` enquanto é gerado. A pergunta (`<user-query>`), o raciocínio, as fontes (`<sources-list>`) e os botões de ação ficam fora desse bloco.
+- Rolagem: `infinite-scroller.chat-history`, `overflow-y: scroll`, flex em coluna normal (não invertida como no ChatGPT).
+- **O `.markdown` ocupa a largura toda do chat (1608 px), mas o texto é uma coluna centralizada de 708 px** (parágrafos com `margin: 0 450px`). Tabelas ficam em invólucros também de largura total (`div.horizontal-scroll-wrapper` → `table-block` → `div.table-block` com `overflow-x: hidden` → `div.table-content` com `overflow-x: auto` e `padding: 0 450px`). Uma tabela larga é alargada pelo Gemini para os dois lados (ex.: 900 px a partir de L654).
+- URLs de conversa: `/app/<id>`, `/u/<n>/app/<id>` (outra conta) e `/gem/<gem>/<id>`. `/app` sozinho é conversa nova e não conta.
+
+Implementação:
+
+- `src/capture/gemini.js`: localiza a última `<model-response>` visível; bloqueia como “em geração” quando há `aria-busy="true"` no `.markdown` ou no anunciador da resposta, botão `send-button stop` ou o botão de parar comum. Devolve também `parts`: o recorte do PNG. A partir do `.markdown`, desce pelos invólucros `div`/elementos customizados que têm a largura total, sem texto próprio e sem fundo ou borda (e atravessa elementos com `display: contents`); blocos vazios não entram. O retângulo do PNG é a união das partes encontradas (parágrafos, títulos, listas, fórmulas, a própria `table` e o botão do rodapé da tabela). Sem isso, o PNG sairia com 450 px de margem vazia de cada lado.
+- `src/images/page-capture.js`: usa `found.parts` quando existe (Claude e ChatGPT continuam medindo os próprios blocos). Ao liberar uma caixa com rolagem horizontal própria, também libera os ancestrais dentro da resposta que a recortariam (`div.table-block` do Gemini com `overflow-x: hidden`). Isso vale só para o Gemini (`unclip`), para não mudar a aparência já validada de Claude e ChatGPT; tudo é restaurado na limpeza.
+- Numeração própria `resposta gemini 01.png` (`image-sequence-gemini`), contagem no conversor (“Próximas: Claude · GPT · Gemini”) e opção **Só Gemini** em Zerar contagem. Nenhuma permissão nova: `<all_urls>` já cobria o screenshot.
+
+Verificação:
+
+- Testes novos: extração e bloqueio em geração (`capture.test.js`), URLs e consulta de abas (`source-tab.test.js`), nome do arquivo (`images.test.js`), numeração independente na interface (`images.spec.js`), recorte da coluna, tabela larga sem o recorte do `div.table-block`, invólucro `display: contents` e bloco vazio (`capture-layout.spec.js`) e fluxo completo da extensão no Chromium: clique, screenshots, costura, PNG de 750 × 3000 px (coluna de 600 px a 1,25×) com as cores das 24 faixas e da borda direita, arquivo `resposta gemini 01.png` (`original-image.spec.js`). Antes da implementação, os cinco testes unitários e os três de navegador novos falharam; depois, npm test 35/35 e Playwright 24/24. Uma revisão independente do código (sem problemas críticos ou altos) motivou os ajustes de `display: contents`, bloco vazio, escopo do `aria-busy` e `unclip` só no Gemini.
+- Na conversa real do Gemini (código compilado executado na página): texto extraído com tabela e sem botões; recorte de 900 × 3899 px (a coluna mais a tabela larga), seis trechos sem erro, rolagem e estilos restaurados ao final.
+- Observado: ao focar a janela, o Gemini pode rolar a conversa para o fim. Se isso ocorrer no meio da captura, a conferência após cada screenshot falha com “A página rolou durante a captura” em vez de salvar um PNG errado.
+- Não verificado: o clique real no ícone da extensão instalada no Chrome do usuário.
+- Limite conhecido: fórmulas do Gemini usam KaTeX como no Claude; no texto convertido seguem o mesmo aviso de fórmulas. No PNG aparecem como na tela.

@@ -104,7 +104,7 @@ function imageSize(width, height, ratio = 1) {
 }
 function imageFilename(provider, sequence2) {
   if (!Number.isSafeInteger(sequence2) || sequence2 < 1) throw Error("N\xFAmero de imagem inv\xE1lido.");
-  const source = provider === "claude" ? " claude" : provider === "chatgpt" ? " gpt" : "";
+  const source = provider === "claude" ? " claude" : provider === "chatgpt" ? " gpt" : provider === "gemini" ? " gemini" : "";
   return `resposta${source} ${String(sequence2).padStart(2, "0")}.png`;
 }
 
@@ -221,6 +221,7 @@ async function imageData(action, key, value) {
 
 // src/images/save.js
 var FOLDER_TIMEOUT_MS = 5e3;
+var PROVIDERS = ["claude", "chatgpt", "gemini"];
 function folderPermission(directory, ms = FOLDER_TIMEOUT_MS) {
   let timer;
   const late = new Promise((_, reject) => {
@@ -229,7 +230,7 @@ function folderPermission(directory, ms = FOLDER_TIMEOUT_MS) {
   return Promise.race([directory.queryPermission({ mode: "readwrite" }), late]).finally(() => clearTimeout(timer));
 }
 async function saveResponseImage(blob, provider, options = {}) {
-  const source = ["claude", "chatgpt"].includes(provider) ? provider : "manual";
+  const source = PROVIDERS.includes(provider) ? provider : "manual";
   return navigator.locks.request(`ia-tec-image-sequence-${source}`, async () => {
     const directory = options.directory === void 0 ? await imageData("get", "directory") : options.directory;
     if (directory && await folderPermission(directory, options.folderTimeoutMs) !== "granted") throw Error("Renove o acesso \xE0 pasta em \u201CPermitir acesso\u201D e baixe a imagem novamente.");
@@ -288,7 +289,7 @@ async function saveImage(blob, filename, { directory, downloads = globalThis.chr
 function isConversation(url) {
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && (u.hostname === "claude.ai" && /^\/chat\/[^/]+/.test(u.pathname) || u.hostname === "chatgpt.com" && /\/c\/[^/]+/.test(u.pathname));
+    return u.protocol === "https:" && (u.hostname === "claude.ai" && /^\/chat\/[^/]+/.test(u.pathname) || u.hostname === "chatgpt.com" && /\/c\/[^/]+/.test(u.pathname) || u.hostname === "gemini.google.com" && /^(\/u\/\d+)?\/(app|gem\/[^/]+)\/[^/]+/.test(u.pathname));
   } catch {
     return false;
   }
@@ -298,7 +299,7 @@ function selectSourceTab(clicked, tabs) {
   return tabs.filter((tab) => isConversation(tab.url)).sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0) || b.id - a.id)[0] || null;
 }
 async function resolveSourceTab(api, clicked) {
-  const tabs = await api.tabs.query({ url: ["https://claude.ai/*", "https://chatgpt.com/*"] });
+  const tabs = await api.tabs.query({ url: ["https://claude.ai/*", "https://chatgpt.com/*", "https://gemini.google.com/*"] });
   const chosen = selectSourceTab(clicked, tabs);
   if (!chosen) return null;
   if (chosen.id !== clicked?.id) {
@@ -319,7 +320,7 @@ var repo = createRepository({ get: async () => (await chrome.storage.local.get("
 var ensureTab = createTabManager(chrome, chrome.runtime.getURL("index.html"));
 var sequence = Date.now() * 1e3;
 var capturing = false;
-var reasons = { unsupported: "Abra uma conversa no Claude ou ChatGPT e clique no \xEDcone para capturar.", streaming: "A resposta ainda est\xE1 sendo gerada. Aguarde terminar e clique novamente.", empty: "N\xE3o foi encontrada uma resposta com texto. Voc\xEA pode colar manualmente.", "unknown-layout": "N\xE3o reconheci a resposta nesta p\xE1gina. Voc\xEA pode copiar e colar manualmente.", failed: "N\xE3o foi poss\xEDvel capturar. Recarregue a conversa e tente novamente." };
+var reasons = { unsupported: "Abra uma conversa no Claude, ChatGPT ou Gemini e clique no \xEDcone para capturar.", streaming: "A resposta ainda est\xE1 sendo gerada. Aguarde terminar e clique novamente.", empty: "N\xE3o foi encontrada uma resposta com texto. Voc\xEA pode colar manualmente.", "unknown-layout": "N\xE3o reconheci a resposta nesta p\xE1gina. Voc\xEA pode copiar e colar manualmente.", failed: "N\xE3o foi poss\xEDvel capturar. Recarregue a conversa e tente novamente." };
 async function notify() {
   try {
     await chrome.runtime.sendMessage({ type: "STATE_CHANGED" });
@@ -333,7 +334,7 @@ async function handleAction(tab) {
   try {
     tab = await resolveSourceTab(chrome, tab);
     if (!tab) {
-      await repo.empty("Nenhuma conversa do Claude ou ChatGPT est\xE1 aberta. Abra uma conversa ou cole uma resposta.");
+      await repo.empty("Nenhuma conversa do Claude, ChatGPT ou Gemini est\xE1 aberta. Abra uma conversa ou cole uma resposta.");
       await imageData("delete", "original");
       await ensureTab();
       await notify();

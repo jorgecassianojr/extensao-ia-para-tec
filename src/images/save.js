@@ -5,20 +5,21 @@ import {imageFilename} from './geometry.js';
 // and in the converter page; the same folder picked again answers at once.
 // Without a deadline the save hung silently and kept the sequence lock.
 export const FOLDER_TIMEOUT_MS=5000;
+const PROVIDERS=['claude','chatgpt','gemini'];
 export function folderPermission(directory,ms=FOLDER_TIMEOUT_MS){
  let timer;
  const late=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('A pasta escolhida não respondeu (o Chrome pode ter sido atualizado). Clique em “Escolher pasta” e selecione a pasta de novo.')),ms);});
  return Promise.race([directory.queryPermission({mode:'readwrite'}),late]).finally(()=>clearTimeout(timer));
 }
 export async function resetImageSequences(provider='all'){
- const sources=provider==='all'?['claude','chatgpt']:[provider];
- if(sources.some(source=>!['claude','chatgpt'].includes(source)))throw Error('Selecione a contagem do Claude ou GPT.');
+ const sources=provider==='all'?PROVIDERS:[provider];
+ if(sources.some(source=>!PROVIDERS.includes(source)))throw Error('Selecione a contagem do Claude, GPT ou Gemini.');
  for(const source of sources)await navigator.locks.request(`ia-tec-image-sequence-${source}`,()=>imageData('put',`image-sequence-${source}`,0));
 }
 // The lock is shared by the converter and service worker in this extension's
 // origin. Allocate a new name for every save, including repeated downloads.
 export async function saveResponseImage(blob,provider,options={}){
- const source=['claude','chatgpt'].includes(provider)?provider:'manual';
+ const source=PROVIDERS.includes(provider)?provider:'manual';
  return navigator.locks.request(`ia-tec-image-sequence-${source}`,async()=>{
   const directory=options.directory===undefined?await imageData('get','directory'):options.directory;
   if(directory&&await folderPermission(directory,options.folderTimeoutMs)!=='granted')throw Error('Renove o acesso à pasta em “Permitir acesso” e baixe a imagem novamente.');
