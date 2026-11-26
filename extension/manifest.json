@@ -9,7 +9,10 @@
     "scripting",
     "storage",
     "clipboardWrite",
-    "downloads"
+    "downloads",
+    "alarms",
+    "notifications",
+    "cookies"
   ],
   "host_permissions": ["<all_urls>"],
   "action": {

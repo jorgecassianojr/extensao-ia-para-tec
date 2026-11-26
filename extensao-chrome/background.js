@@ -315,6 +315,71 @@ async function resolveSourceTab(api, clicked) {
   throw Error("A conversa ainda est\xE1 carregando. Aguarde e tente novamente.");
 }
 
+// src/alerts/claude-usage.js
+var USAGE_THRESHOLD = 90;
+var BEFORE_RESET_MS = 30 * 60 * 1e3;
+var SAME_WINDOW_MS = 10 * 60 * 1e3;
+var POLL_ALARM = "claude-uso-5h";
+var WAKE_ALARM = "claude-reset-30min";
+var POLL_MINUTES = 3;
+var STORE = "claudeUsageAlerts";
+function sessionLimit(usage) {
+  const hasList = Array.isArray(usage?.limits) && usage.limits.length > 0;
+  const entry = hasList ? usage.limits.find((limit) => limit.kind === "session") : null;
+  const raw = hasList ? entry && { percent: entry.percent, resetsAt: entry.resets_at } : usage?.five_hour && { percent: usage.five_hour.utilization, resetsAt: usage.five_hour.resets_at };
+  const resetsAt = raw?.resetsAt ? Date.parse(raw.resetsAt) : NaN;
+  if (!Number.isFinite(resetsAt) || typeof raw.percent !== "number") return null;
+  return { percent: raw.percent, resetsAt };
+}
+function checkSession(limit, sent, now) {
+  if (!limit || limit.resetsAt <= now) return { alerts: [], sent, wakeAt: null };
+  const sameWindow = Boolean(sent) && Math.abs(sent.resetsAt - limit.resetsAt) < SAME_WINDOW_MS;
+  const warnAt = limit.resetsAt - BEFORE_RESET_MS;
+  const usage = limit.percent >= USAGE_THRESHOLD && !(sameWindow && sent.usage);
+  const reset = now >= warnAt && !(sameWindow && sent.reset);
+  const alerts = [...usage ? ["usage"] : [], ...reset ? ["reset"] : []];
+  const next = { resetsAt: limit.resetsAt, usage: usage || sameWindow && sent.usage === true, reset: reset || sameWindow && sent.reset === true };
+  return { alerts, sent: next, wakeAt: next.reset ? null : warnAt };
+}
+function alertText(kind, limit, now) {
+  const at = new Date(limit.resetsAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (kind === "usage") return { title: `Claude: ${USAGE_THRESHOLD}% do limite de 5 horas`, message: `Voc\xEA j\xE1 usou ${limit.percent}% do limite de 5 horas. Ele reseta \xE0s ${at}.` };
+  const minutes = Math.max(1, Math.round((limit.resetsAt - now) / 6e4));
+  return { title: "Claude: limite de 5 horas reseta em 30 min", message: `Faltam ${minutes} min para o reset (\xE0s ${at}). Uso atual: ${limit.percent}%.` };
+}
+function createUsageWatcher(api, fetchImpl = fetch, now = Date.now) {
+  async function check() {
+    try {
+      const org = (await api.cookies.get({ url: "https://claude.ai", name: "lastActiveOrg" }))?.value;
+      if (!org) return;
+      const response = await fetchImpl(`https://claude.ai/api/organizations/${encodeURIComponent(org)}/usage`, { credentials: "include" });
+      if (!response.ok) {
+        console.warn("Alertas do Claude: /usage respondeu", response.status);
+        return;
+      }
+      const limit = sessionLimit(await response.json());
+      const { [STORE]: previous } = await api.storage.local.get(STORE);
+      const time = now(), result = checkSession(limit, previous, time);
+      if (result.sent !== previous) await api.storage.local.set({ [STORE]: result.sent });
+      for (const kind of result.alerts) {
+        const { title, message } = alertText(kind, limit, time);
+        await api.notifications.create(`${STORE}-${kind}-${limit.resetsAt}`, { type: "basic", iconUrl: "icons/128.png", title, message, priority: 2 });
+      }
+      if (result.wakeAt) await api.alarms.create(WAKE_ALARM, { when: result.wakeAt });
+    } catch (error) {
+      console.warn("Alertas do Claude: verifica\xE7\xE3o falhou", error);
+    }
+  }
+  async function start() {
+    api.alarms.onAlarm.addListener((alarm) => alarm.name === POLL_ALARM || alarm.name === WAKE_ALARM ? check() : void 0);
+    if (!await api.alarms.get(POLL_ALARM)) {
+      await api.alarms.create(POLL_ALARM, { periodInMinutes: POLL_MINUTES });
+      await check();
+    }
+  }
+  return { check, start };
+}
+
 // extension/background.js
 var repo = createRepository({ get: async () => (await chrome.storage.local.get("workspace")).workspace, set: async (workspace) => chrome.storage.local.set({ workspace }) });
 var ensureTab = createTabManager(chrome, chrome.runtime.getURL("index.html"));
@@ -385,6 +450,7 @@ async function handleAction(tab) {
   }
 }
 chrome.action.onClicked.addListener(handleAction);
+createUsageWatcher(chrome).start();
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.url !== chrome.runtime.getURL("index.html")) return;
   const run = async () => {

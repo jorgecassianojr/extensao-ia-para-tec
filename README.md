@@ -45,11 +45,20 @@ A captura original costura screenshots da área da resposta, sem recriar o conte
 
 Para receber esta atualização, recarregue a extensão em chrome://extensions e atualize a aba do conversor com F5. A nova permissão **downloads** permite salvar os PNGs.
 
+## Alertas do limite de 5 horas do Claude
+
+A extensão avisa com uma notificação do Windows/Chrome:
+
+- quando o uso do limite de 5 horas do Claude chega a **90%**;
+- quando faltam **30 minutos** para esse limite resetar.
+
+Cada aviso aparece uma vez por janela de 5 horas. A cada 3 minutos a extensão consulta o mesmo dado de uso mostrado em claude.ai (Configurações → Uso), da organização em que você está logado; não precisa haver aba do Claude aberta, só o Chrome aberto com login no claude.ai. O aviso de 30 minutos é agendado para o horário exato. Planos sem limite de 5 horas (só limites semanais) não geram avisos. Se as notificações não aparecerem, verifique se o Windows permite notificações do Chrome. Os valores (90% e 30 min) ficam em `src/alerts/claude-usage.js`.
+
 ## Dados e permissões
 
 Rascunho e preferências são guardados no armazenamento local do perfil do Chrome. O último PNG original e a autorização da pasta escolhida ficam em IndexedDB no mesmo perfil; não há histórico de imagens dentro da extensão. Não há servidor, telemetria, conta ou sincronização. A extensão não salva anotações no TEC. Remover a extensão pode apagar seu rascunho; ele não é um backup.
 
-Permissões: activeTab (acesso temporário à aba do clique), scripting (extração do conteúdo renderizado), storage (rascunho) clipboardWrite (cópia formatada) e downloads (salvar PNGs). A permissão de acesso a todos os sites é usada pela API de screenshot do Chrome para capturar uma aba de IA encontrada a partir de outra aba. Foi autorizada pelo usuário; a seleção e a extração de conteúdo continuam restritas a Claude, ChatGPT e Gemini. Os arquivos de bibliotecas e fontes são locais; avisos de licença acompanham a distribuição.
+Permissões: activeTab (acesso temporário à aba do clique), scripting (extração do conteúdo renderizado), storage (rascunho) clipboardWrite (cópia formatada), downloads (salvar PNGs), alarms (verificação periódica do uso do Claude), notifications (alertas do limite) e cookies (ler qual organização do claude.ai está ativa). A permissão de acesso a todos os sites é usada pela API de screenshot do Chrome para capturar uma aba de IA encontrada a partir de outra aba. Foi autorizada pelo usuário; a seleção e a extração de conteúdo continuam restritas a Claude, ChatGPT e Gemini. Os arquivos de bibliotecas e fontes são locais; avisos de licença acompanham a distribuição.
 
 ## Limites conhecidos
 
