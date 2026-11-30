@@ -317,10 +317,10 @@ async function resolveSourceTab(api, clicked) {
 
 // src/alerts/claude-usage.js
 var USAGE_THRESHOLD = 90;
-var BEFORE_RESET_MS = 30 * 60 * 1e3;
+var BEFORE_RESET_MS = 60 * 60 * 1e3;
 var SAME_WINDOW_MS = 10 * 60 * 1e3;
 var POLL_ALARM = "claude-uso-5h";
-var WAKE_ALARM = "claude-reset-30min";
+var WAKE_ALARM = "claude-reset-1h";
 var POLL_MINUTES = 3;
 var STORE = "claudeUsageAlerts";
 function sessionLimit(usage) {
@@ -345,9 +345,10 @@ function alertText(kind, limit, now) {
   const at = new Date(limit.resetsAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   if (kind === "usage") return { title: `Claude: ${USAGE_THRESHOLD}% do limite de 5 horas`, message: `Voc\xEA j\xE1 usou ${limit.percent}% do limite de 5 horas. Ele reseta \xE0s ${at}.` };
   const minutes = Math.max(1, Math.round((limit.resetsAt - now) / 6e4));
-  return { title: "Claude: limite de 5 horas reseta em 30 min", message: `Faltam ${minutes} min para o reset (\xE0s ${at}). Uso atual: ${limit.percent}%.` };
+  return { title: "Claude: limite de 5 horas reseta em 1 hora", message: `Faltam ${minutes} min para o reset (\xE0s ${at}). Uso atual: ${limit.percent}%.` };
 }
-function createUsageWatcher(api, fetchImpl = fetch, now = Date.now) {
+function createUsageWatcher(api, fetchImpl = fetch, now = Date.now, onAlert = async () => {
+}) {
   async function check() {
     try {
       const org = (await api.cookies.get({ url: "https://claude.ai", name: "lastActiveOrg" }))?.value;
@@ -363,6 +364,7 @@ function createUsageWatcher(api, fetchImpl = fetch, now = Date.now) {
       if (result.sent !== previous) await api.storage.local.set({ [STORE]: result.sent });
       for (const kind of result.alerts) {
         const { title, message } = alertText(kind, limit, time);
+        await onAlert({ id: `${kind}-${limit.resetsAt}`, title, message });
         await api.notifications.create(`${STORE}-${kind}-${limit.resetsAt}`, { type: "basic", iconUrl: "icons/128.png", title, message, priority: 2 });
       }
       if (result.wakeAt) await api.alarms.create(WAKE_ALARM, { when: result.wakeAt });
@@ -378,6 +380,93 @@ function createUsageWatcher(api, fetchImpl = fetch, now = Date.now) {
     }
   }
   return { check, start };
+}
+
+// src/alerts/claude-banner.js
+var BANNERS_KEY = "claudeUsageBanners";
+var CLAUDE_TABS = "https://claude.ai/*";
+function renderBanners(banners, doc = document, api = chrome) {
+  const KEY = "claudeUsageBanners", HOST = "ia-tec-claude-alerts";
+  const style = `
+  .stack{position:fixed;top:16px;right:16px;z-index:2147483647;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 32px));font-family:"Source Sans Pro","Trebuchet MS",Tahoma,sans-serif}
+  .card{position:relative;box-sizing:border-box;padding:12px 44px 12px 14px;background:#fff;color:#333;border:1px solid #d5d5d5;border-left:5px solid #256b87;border-radius:5px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+  strong{display:block;font-size:16px;font-weight:600;line-height:1.25}
+  p{margin:4px 0 0;font-size:14px;line-height:1.4;color:#444}
+  button{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:5px;background:transparent;color:#333;font-size:22px;line-height:1;cursor:pointer}
+  button:hover{background:#e9eff1}
+  button:focus-visible{outline:2px solid #1879ab;outline-offset:1px}`;
+  const sync = (list) => {
+    let host = doc.getElementById(HOST);
+    if (!list.length) {
+      host?.remove();
+      return;
+    }
+    if (!host) {
+      host = doc.createElement("div");
+      host.id = HOST;
+      const root = host.attachShadow({ mode: "open" });
+      const sheet = doc.createElement("style");
+      sheet.textContent = style;
+      const stack2 = doc.createElement("div");
+      stack2.className = "stack";
+      stack2.setAttribute("role", "region");
+      stack2.setAttribute("aria-label", "Avisos do limite do Claude");
+      root.append(sheet, stack2);
+      doc.documentElement.append(host);
+    }
+    const stack = host.shadowRoot.querySelector(".stack"), ids = new Set(list.map((banner) => banner.id));
+    for (const card of [...stack.children]) if (!ids.has(card.dataset.id)) card.remove();
+    const shown = new Set([...stack.children].map((card) => card.dataset.id));
+    for (const banner of list.filter((item) => !shown.has(item.id))) {
+      const card = doc.createElement("div");
+      card.className = "card";
+      card.dataset.id = banner.id;
+      card.setAttribute("role", "alert");
+      const title = doc.createElement("strong");
+      title.textContent = banner.title;
+      const message = doc.createElement("p");
+      message.textContent = banner.message;
+      const close = doc.createElement("button");
+      close.type = "button";
+      close.textContent = "\xD7";
+      close.title = "Fechar";
+      close.setAttribute("aria-label", "Fechar aviso");
+      close.addEventListener("click", async () => {
+        card.remove();
+        const { [KEY]: current = [] } = await api.storage.local.get(KEY);
+        await api.storage.local.set({ [KEY]: current.filter((item) => item.id !== banner.id) });
+      });
+      card.append(title, message, close);
+      stack.append(card);
+    }
+  };
+  sync(banners);
+  const view = doc.defaultView;
+  if (view && !view.__iaTecClaudeAlerts) {
+    view.__iaTecClaudeAlerts = true;
+    api.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes[KEY]) sync(changes[KEY].newValue || []);
+    });
+  }
+}
+function createBannerManager(api) {
+  async function pending() {
+    return (await api.storage.local.get(BANNERS_KEY))[BANNERS_KEY] || [];
+  }
+  async function show(tabs) {
+    const banners = await pending();
+    if (!banners.length) return;
+    await Promise.all(tabs.map((tab) => api.scripting.executeScript({ target: { tabId: tab.id }, func: renderBanners, args: [banners] }).catch((error) => console.warn("Alertas do Claude: n\xE3o foi poss\xEDvel mostrar o aviso na aba", error))));
+  }
+  async function add(banner) {
+    const banners = await pending();
+    if (!banners.some((item) => item.id === banner.id)) await api.storage.local.set({ [BANNERS_KEY]: [...banners, banner] });
+    await show(await api.tabs.query({ url: CLAUDE_TABS }));
+  }
+  function start() {
+    api.tabs.onUpdated.addListener((tabId, change, tab) => change.status === "complete" && tab.url?.startsWith("https://claude.ai/") ? show([{ id: tabId }]) : void 0);
+  }
+  return { add, start };
 }
 
 // extension/background.js
@@ -450,7 +539,9 @@ async function handleAction(tab) {
   }
 }
 chrome.action.onClicked.addListener(handleAction);
-createUsageWatcher(chrome).start();
+var claudeBanners = createBannerManager(chrome);
+claudeBanners.start();
+createUsageWatcher(chrome, fetch, Date.now, claudeBanners.add).start();
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.url !== chrome.runtime.getURL("index.html")) return;
   const run = async () => {

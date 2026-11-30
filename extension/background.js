@@ -5,6 +5,7 @@ import {imageData} from '../src/images/database.js';
 import {saveResponseImage} from '../src/images/save.js';
 import {resolveSourceTab} from '../src/capture/source-tab.js';
 import {createUsageWatcher} from '../src/alerts/claude-usage.js';
+import {createBannerManager} from '../src/alerts/claude-banner.js';
 const repo=createRepository({get:async()=>(await chrome.storage.local.get('workspace')).workspace,set:async workspace=>chrome.storage.local.set({workspace})});
 const ensureTab=createTabManager(chrome,chrome.runtime.getURL('index.html'));
 let sequence=Date.now()*1000,capturing=false;
@@ -42,7 +43,8 @@ export async function handleAction(tab){
  finally{capturing=false;await chrome.action.setBadgeText({text:''});}
 }
 chrome.action.onClicked.addListener(handleAction);
-createUsageWatcher(chrome).start();
+const claudeBanners=createBannerManager(chrome);claudeBanners.start();
+createUsageWatcher(chrome,fetch,Date.now,claudeBanners.add).start();
 chrome.runtime.onMessage.addListener((message,sender,respond)=>{
  if(sender.url!==chrome.runtime.getURL('index.html'))return;
  const run=async()=>{

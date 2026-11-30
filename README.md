@@ -50,9 +50,11 @@ Para receber esta atualização, recarregue a extensão em chrome://extensions e
 A extensão avisa com uma notificação do Windows/Chrome:
 
 - quando o uso do limite de 5 horas do Claude chega a **90%**;
-- quando faltam **30 minutos** para esse limite resetar.
+- quando falta **1 hora** para esse limite resetar.
 
-Cada aviso aparece uma vez por janela de 5 horas. A cada 3 minutos a extensão consulta o mesmo dado de uso mostrado em claude.ai (Configurações → Uso), da organização em que você está logado; não precisa haver aba do Claude aberta, só o Chrome aberto com login no claude.ai. O aviso de 30 minutos é agendado para o horário exato. Planos sem limite de 5 horas (só limites semanais) não geram avisos. Se as notificações não aparecerem, verifique se o Windows permite notificações do Chrome. Os valores (90% e 30 min) ficam em `src/alerts/claude-usage.js`.
+Além da notificação, que some sozinha depois de alguns segundos, o aviso aparece fixo no canto superior direito de todas as abas do claude.ai abertas. Ele continua lá ao recarregar a página ou abrir outra aba do Claude e só some quando você clica no ×, que o fecha em todas as abas.
+
+Cada aviso aparece uma vez por janela de 5 horas. A cada 3 minutos a extensão consulta o mesmo dado de uso mostrado em claude.ai (Configurações → Uso), da organização em que você está logado; não precisa haver aba do Claude aberta, só o Chrome aberto com login no claude.ai. O aviso de 1 hora é agendado para o horário exato. Planos sem limite de 5 horas (só limites semanais) não geram avisos. Se as notificações não aparecerem, verifique se o Windows permite notificações do Chrome. Os valores (90% e 1 hora) ficam em `src/alerts/claude-usage.js`.
 
 ## Dados e permissões
 
